@@ -1,0 +1,202 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                 CAR TELEMETRY DISPLAY — COMPONENT SOURCING                    ║
+║                              QUICK OVERVIEW                                   ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+📦 PHASE 1: AMAZON (Order Today)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Delivery: 2–5 days | Cost: ~$180–190 | Items: 23
+
+ELECTRONICS (5 core items):
+  1. Waveshare ESP32-S3 Display (1.46" or 1.69") ................ $22–27
+  2. Adafruit BNO085 IMU 9-DoF ................................. $30
+  3. Veepeak OBDCheck BLE Adapter ............................... $32
+  4. ZEUS 18650 LiFePO4 Battery ................................. $7
+  5. 5V/2.5W Monocrystalline Solar Panel ........................ $15
+
+SUPPORTING HARDWARE (18 items):
+  • Cables: USB-C, I2C, JST connectors
+  • Fasteners: M2.5/M3 nylon screws, brass standoffs (M2.5)
+  • Tape: 3M VHB 4910 & 5952, foam adhesive tape
+  • Components: Resistors, capacitors, perfboard, solder
+  • Accessories: Velcro ties, ball socket mount
+
+👉 USE: QUICK_SHOPPING_LIST.md (copy Amazon links directly to cart)
+
+
+📦 PHASE 2: ALIEXPRESS (Order by Day 3)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Delivery: 2–4 weeks | Cost: ~$13 | Items: 4
+
+  • CN3058 LiFePO4 Charger IC .................................. $8
+  • P-Channel MOSFET AO4407A (10 pack) .......................... $1
+  • Schottky Diodes 1N5819 (optional) ........................... $1
+  • Micro-JST 2-Pin Connectors (10 pack) ........................ $3
+
+ℹ️ Ships from China; plan parallel delivery with Phase 1
+
+
+📦 PHASE 3: 3D PRINTING (Order by Week 2)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Choose ONE option:
+
+OPTION A: LOCAL MAKERSPACE (Best Value) ✓ RECOMMENDED
+  • Cost: $15–25
+  • Lead time: 3–7 days
+  • Quality: Varies (usually excellent)
+  → Google "makerspace 3D printing [your city]"
+
+OPTION B: PRUSA 3D (Reliable, Official)
+  • Cost: $40–60
+  • Lead time: 7–14 days
+  • Quality: Professional
+  → Website: prusa3d.com/en/prints/
+
+OPTION C: AT-HOME PRINTING (If you have printer)
+  • Cost: ~$20–25 (ASA filament)
+  • Lead time: 60 hours printing + 4–6 hours post-processing
+  • Quality: DIY
+  → Buy ASA filament (Prusament ASA Select)
+
+4 Parts to Print (all in STEP/STL format):
+  1. Front Bezel (12 hrs) — Display housing + sun hood
+  2. Middle Spacer (8 hrs) — IMU bracket + cable routing
+  3. Rear Shell (20 hrs) — Enclosure + vent slots
+  4. Battery Cradle (5 hrs) — Cell holder + charger mount
+
+
+💰 TOTAL COST SUMMARY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Component Category              Cost Range          Realistic Budget
+─────────────────────────────────────────────────────────────────────
+Phase 1: Electronics           $87–92              Core system
+Phase 2: Power & Control       $13                 Charging & gating
+Phase 1: Hardware & Tape       $45–50              Fasteners & assembly
+Phase 3: 3D Printing           $15–80              Enclosure
+
+TOTAL PER UNIT:                $160–257            $200–220 (balanced)
+
+
+⏱️ TIMELINE (Realistic)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Week 0 (Day 1):
+  ✓ Order Phase 1 (Amazon) → 1 hour
+  ✓ Order Phase 2 (AliExpress) → 15 minutes
+  ✓ Book 3D printing → 30 minutes
+
+Week 1 (Days 3–7):
+  ✓ Receive Amazon packages
+  ✓ Bench-test display + IMU on USB → 1 hour
+
+Week 2 (Days 10–14):
+  ✓ Receive 3D-printed enclosure
+  ✓ Post-process (sand, finish) → 4–6 hours
+  ✓ Assemble electronics (bench) → 2–3 hours
+
+Week 3 (Days 15–21):
+  ✓ Assemble complete enclosure → 1.5 hours
+  ✓ Flash firmware → 30 minutes
+  ✓ Bench-test full stack → 1 hour
+
+Week 4+ (Ready for Vehicles):
+  ✓ Install in vehicle (Tucson/Legacy) → 20 minutes
+  ✓ Configure Wi-Fi + Home Assistant → 25 minutes
+  ✓ First test drive! 🚗📊
+
+Total: 4 weeks from order to deployed system
+
+
+🛒 QUICK START (What to Do Now)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Open → QUICK_SHOPPING_LIST.md
+2. Copy → All Amazon links from PHASE 1
+3. Add to cart → Paste into Amazon.com
+4. Checkout → 23 items, ~$180–190
+5. Done! ✓ Ships in 2–5 days
+
+Then (by Day 3):
+6. Add PHASE 2 to AliExpress cart (can wait for shipping)
+7. By Week 2, submit PHASE 3 to 3D printing service
+
+
+📚 DOCUMENTATION PROVIDED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SOURCING:
+  ✓ COMPONENT_SOURCING.md (19 KB)
+    → Detailed specs, multiple suppliers, regional guide, substitutions
+  
+  ✓ QUICK_SHOPPING_LIST.md (8 KB)
+    → Copy-paste Amazon/AliExpress links organized by phase
+  
+  ✓ SOURCING_README.md (10 KB)
+    → This summary + getting started checklist
+
+DESIGN & FIRMWARE:
+  ✓ FIRMWARE_ARCHITECTURE.md
+    → Power modes, sensor polling, BLE, Wi-Fi upload strategy
+  
+  ✓ HOMEASSISTANT_INTEGRATION.md
+    → Webhook receiver, trip database, automations, REST API
+  
+  ✓ ENCLOSURE_DESIGN_PART1.md + PART2.md
+    → 3D CAD specs, assembly instructions, thermal analysis
+
+
+⚠️ CRITICAL REMINDERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. BATTERY: Use LiFePO4 (3.2V), NOT Li-Ion (3.7V)
+   → Windshield temp can reach 60°C; LiFePO4 is safer
+
+2. CHARGER IC: Use CN3058 (3.6V cutoff) for LiFePO4
+   → CN3065 (4.2V) will OVERCHARGE LiFePO4 (fire risk)
+
+3. OBD-II ADAPTER: Veepeak OBDCheck BLE (not cheap clones)
+   → Clones have high power draw, poor BLE support
+
+4. 3D MATERIAL: ASA filament (not PLA or PETG)
+   → PLA warps at 60°C; PETG discolors; ASA is heat-resistant
+
+5. DISPLAY: Choose 1.46" (round, gauge style) OR 1.69" (rectangular, graph style)
+   → Round is aesthetically nicer; rectangular better for multi-axis graphs
+
+
+✅ VERIFICATION CHECKLIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Before Ordering:
+  ☐ Confirm vehicle is 2023 Tucson or 2015 Legacy
+  ☐ Have soldering iron + solder available
+  ☐ Home Assistant running and accessible
+  ☐ Home Wi-Fi 2.4 GHz network available
+  ☐ 3D printer or makerspace access
+
+Upon Receipt (Phase 1):
+  ☐ All 23 items received (check packing list)
+  ☐ Display shows no cracks
+  ☐ IMU has no bent pins
+  ☐ Battery measures 3.2V ±0.1V
+  ☐ Solar panel outputs 5–6V in sunlight
+
+Upon Receipt (Phase 3):
+  ☐ Bezel dimensions: 95 × 115 mm ±1 mm
+  ☐ Display fits in cutout (1 mm clearance)
+  ☐ M2.5 threaded holes are not stripped
+  ☐ Rear shell not warped (lay flat to test)
+  ☐ Vent slots open and clear
+
+
+🎉 YOU'RE READY TO BUILD!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Next Step: Open QUICK_SHOPPING_LIST.md and start adding items to your cart!
+
+Estimated timeline: 4 weeks from order to fully deployed car telemetry system.
+Estimated cost: $200–250 for complete, production-ready unit.
+
+Questions? See COMPONENT_SOURCING.md (Section 14 — FAQ) for answers to common questions.
+
