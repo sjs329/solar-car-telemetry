@@ -6,103 +6,104 @@
 
 #### Display & Microcontroller
 1. **Waveshare ESP32-S3 1.46" Round Display**
-   - Amazon: `B0D2QQ3JDZ` or search "Waveshare ESP32-S3 1.46"
+   - Amazon: https://www.amazon.com/s?k=Waveshare+ESP32-S3+1.46+round+display (ASIN: B0D2QQ3JDZ)
    - Cost: ~$27 | Qty: 1
 
 2. **Waveshare ESP32-S3 1.69" Rectangular Display** (Alternative, $5 cheaper)
-   - Amazon: `B0CPPQJ26B` or search "Waveshare ESP32-S3 1.69"
+   - Amazon: https://www.amazon.com/s?k=Waveshare+ESP32-S3+1.69+rectangular (ASIN: B0CPPQJ26B)
    - Cost: ~$22 | Qty: 1
 
 3. **USB-C Cable (2m)**
-   - Amazon: Search "USB-C cable 2m" or `B07VFDRWFV`
+   - Amazon: https://www.amazon.com/s?k=USB-C+cable+2m+braided (ASIN: B07VFDRWFV)
    - Cost: ~$6 | Qty: 1
 
 #### Sensors & OBD-II
 4. **Adafruit BNO085 9-DoF Fusion Breakout**
-   - Adafruit.com: Part #4754
-   - Amazon: Search "Adafruit BNO085"
+   - Adafruit.com: https://www.adafruit.com/product/4754
+   - Amazon: https://www.amazon.com/s?k=Adafruit+BNO085+9-DoF (Part #4754)
    - Cost: ~$30 | Qty: 1
 
 5. **Veepeak OBDCheck BLE Adapter**
-   - Amazon: `B00554YKOI` or search "Veepeak OBDCheck BLE"
+   - Amazon: https://www.amazon.com/Veepeak-OBDCheck-Bluetooth-Diagnostic-Scanner/dp/B00554YKOI (ASIN: B00554YKOI)
    - Cost: ~$32 | Qty: 1 (buy 2 if supporting 2 vehicles)
 
 6. **I2C Sensor Cable (1m, Dupont F-F)**
-   - Amazon: Search "Dupont female female 1m" or `B08F7N6KP5`
+   - Amazon: https://www.amazon.com/s?k=Dupont+cable+female+female+1m (ASIN: B08F7N6KP5)
    - Cost: ~$5 | Qty: 1
 
 #### Power & Charging
 7. **ZEUS 18650 LiFePO4 Cell (1500 mAh)**
-   - Amazon: `B09DQ5VFHS` or search "ZEUS LiFePO4 18650 1500mAh"
+   - Amazon: https://www.amazon.com/s?k=ZEUS+LiFePO4+18650+1500mAh (ASIN: B09DQ5VFHS)
    - Cost: ~$7 | Qty: 1 (buy 2 for spare/second vehicle)
 
 8. **5V / 2.5W Monocrystalline Solar Panel (178×88mm)**
-   - Amazon: `B08Z1RPNZC` or search "5V 2.5W solar panel monocrystalline"
+   - Amazon: https://www.amazon.com/s?k=5V+2.5W+solar+panel+monocrystalline+178x88 (ASIN: B08Z1RPNZC)
    - Cost: ~$15 | Qty: 1
 
 #### Fasteners & Hardware
 9. **Nylon M2.5 Screws (20 pack, 10–15mm)**
-   - Amazon: Search "nylon M2.5 screw 10mm" or `B08FDD3PJY`
+   - Amazon: https://www.amazon.com/s?k=nylon+M2.5+screw+10mm+pack (ASIN: B08FDD3PJY)
    - Cost: ~$4 | Qty: 1
 
 10. **Nylon M3 Screws (10 pack, 10–15mm)**
-    - Amazon: Search "nylon M3 screw 10mm" or `B08FDD3G2X`
+    - Amazon: https://www.amazon.com/s?k=nylon+M3+screw+10mm+pack (ASIN: B08FDD3G2X)
     - Cost: ~$3 | Qty: 1
 
 11. **Brass Standoffs (M2.5, 8mm, Female-Female, 4 pack)**
-    - Amazon: `B07JBP4L7P` or search "brass standoff M2.5 8mm"
+    - Amazon: https://www.amazon.com/s?k=brass+standoff+M2.5+8mm (ASIN: B07JBP4L7P)
     - Cost: ~$4 | Qty: 1
 
 12. **M4 Stainless Bolt + Nylon Nut (20mm)**
-    - Amazon: Search "M4 stainless bolt 20mm" or `B08FGT8K4X`
+    - Amazon: https://www.amazon.com/s?k=M4+stainless+bolt+20mm+nylon+nut (ASIN: B08FGT8K4X)
     - Cost: ~$2 | Qty: 1
 
 #### Adhesives & Tape
 13. **3M VHB 4910 Tape (2mm, adhesive-backed, 1m roll)**
-    - Amazon: `B008JF2QJE` or search "3M VHB 4910"
+    - Amazon: https://www.amazon.com/s?k=3M+VHB+4910+tape (ASIN: B008JF2QJE)
     - Cost: ~$6 | Qty: 1
 
 14. **3M VHB 5952 High-Temp Automotive Tape (1m roll)**
-    - Home Depot or Amazon: Search "3M VHB 5952"
+    - Amazon: https://www.amazon.com/s?k=3M+VHB+5952+automotive+tape (ASIN: B00M2F9FVQ)
+    - Home Depot: https://www.homedepot.com/s?q=3M+VHB+5952
     - Cost: ~$8 | Qty: 1 (for wedge clip installation)
 
 15. **Double-Sided Foam Tape (2mm, self-adhesive, 10m roll)**
-    - Amazon: `B0829VR1R4` or search "double-sided foam tape 2mm"
+    - Amazon: https://www.amazon.com/s?k=double-sided+foam+tape+2mm (ASIN: B0829VR1R4)
     - Cost: ~$6 | Qty: 1
 
 16. **Silicone Adhesive (Clear, 100ml tube)**
-    - Amazon: `B00M2YYD1U` or search "silicone adhesive automotive"
+    - Amazon: https://www.amazon.com/s?k=silicone+adhesive+automotive+clear (ASIN: B00M2YYD1U)
     - Cost: ~$5 | Qty: 1
 
 #### Electronics Components
 17. **Resistor Assortment (1/4W, 1Ω–1MΩ, 100+ pcs)**
-    - Amazon: `B0BXGM8YSL` or search "resistor assortment 100pcs"
+    - Amazon: https://www.amazon.com/s?k=resistor+assortment+100pcs+1ohm+1mohm (ASIN: B0BXGM8YSL)
     - Cost: ~$8 | Qty: 1
 
 18. **Capacitor Assortment (Ceramic & Electrolytic, 100+ pcs)**
-    - Amazon: `B081RCDJJK` or search "capacitor assortment kit"
+    - Amazon: https://www.amazon.com/s?k=capacitor+assortment+kit+100pcs (ASIN: B081RCDJJK)
     - Cost: ~$7 | Qty: 1
 
 19. **Perfboard (2×3cm, single-sided, 5 pack)**
-    - Amazon: `B00V1VT6ZC` or search "perfboard breadboard 2x3cm"
+    - Amazon: https://www.amazon.com/s?k=perfboard+2x3cm+5pack (ASIN: B00V1VT6ZC)
     - Cost: ~$5 | Qty: 1
 
 20. **Lead-Free Solder (1mm, 100g spool) + Flux Pen**
-    - Amazon: `B07BTZN2LK` or search "lead-free solder 1mm"
+    - Amazon: https://www.amazon.com/s?k=lead-free+solder+1mm+100g+flux (ASIN: B07BTZN2LK)
     - Cost: ~$6 | Qty: 1
 
 #### Cable Management
 21. **Velcro Cable Ties (Reusable, 20×1cm, pack of 20)**
-    - Amazon: `B00E1GHE04` or search "velcro cable ties"
+    - Amazon: https://www.amazon.com/s?k=velcro+cable+ties+reusable+pack (ASIN: B00E1GHE04)
     - Cost: ~$6 | Qty: 1
 
 22. **JST PH 2-Pin Connector Set (5 pairs, 2.0mm pitch)**
-    - Amazon: `B07BTZN2LK` or search "JST PH 2-pin connector 2.0mm"
+    - Amazon: https://www.amazon.com/s?k=JST+PH+2-pin+connector+2.0mm (ASIN: B07BTZN2LK)
     - Cost: ~$5 | Qty: 1
 
 #### Mounting Interface
 23. **17mm GoPro Ball Socket Mount**
-    - Amazon: `B07Y8NN8VK` or search "GoPro ball socket 17mm"
+    - Amazon: https://www.amazon.com/s?k=GoPro+ball+socket+17mm+quick+release (ASIN: B07Y8NN8VK)
     - Cost: ~$5 | Qty: 1
 
 ---
@@ -117,21 +118,21 @@
 
 #### Power Charging IC
 24. **CN3058 LiFePO4 Solar Charge Controller Module**
-    - AliExpress: Search "CN3058 solar charger LiFePO4"
+    - AliExpress: https://www.aliexpress.com/w/wholesale-CN3058-solar-charger.html
     - Cost: ~$8 | Qty: 1 | Lead time: 2–3 weeks
 
 #### MOSFETs & Diodes
 25. **P-Channel MOSFET AO4407A (10 pack)**
-    - AliExpress: Search "AO4407A MOSFET" or "P-channel MOSFET 30V"
+    - AliExpress: https://www.aliexpress.com/w/wholesale-AO4407A-MOSFET.html
     - Cost: ~$1 | Qty: 1 | Lead time: 2–3 weeks
 
 26. **Schottky Diode 1N5819 (10 pack, optional)**
-    - AliExpress: Search "1N5819 Schottky diode"
+    - AliExpress: https://www.aliexpress.com/w/wholesale-1N5819-Schottky-diode.html
     - Cost: ~$1 | Qty: 1 | Lead time: 2–3 weeks
 
 #### Connectors
 27. **Micro-JST 2-Pin Connector Set (10 pairs)**
-    - AliExpress: Search "Micro-JST PH 2-pin connector"
+    - AliExpress: https://www.aliexpress.com/w/wholesale-Micro-JST-2-pin-connector.html
     - Cost: ~$3 | Qty: 1 | Lead time: 2–3 weeks
 
 ---
@@ -147,8 +148,8 @@
 #### Option A: At-Home Printing (If You Have Printer)
 
 28. **ASA Filament (1kg spool, 1.75mm)**
-    - Prusa: `prusament-asa-select` (~$25)
-    - Amazon: Search "ASA filament 1.75mm 1kg" (~$20)
+    - Prusa: https://shop.prusa3d.com/en/ASA (Prusament ASA Select ~$25)
+    - Amazon: https://www.amazon.com/s?k=ASA+filament+1.75mm+1kg (~$20)
     - Cost: ~$20–25 | Qty: 1 | Lead time: 2–5 days
     - **Note:** Need ~200g for all 4 parts; 1kg allows for failed prints
 
@@ -157,18 +158,18 @@
 **Choose ONE:**
 
 29. **Prusa 3D (Official Prusa service)**
-    - Website: prusa3d.com/en/prints/
+    - Website: https://prusa3d.com/en/prints/
     - Upload 4 STL files (bezel, spacer, shell, cradle)
     - Cost: ~$40–60 total | Lead time: 7–14 days
     - Quality: Excellent | Finish: Matte ready-to-use
 
 30. **Local MakerSpace (Cheapest Option)**
-    - Google: "makerspace 3D printing [your city]"
+    - Finder: https://www.techshoplocator.com/ or Google "[your city] makerspace 3D printing"
     - Cost: ~$15–25 total | Lead time: 3–7 days
     - Quality: Varies | Requires pickup
 
 31. **Shapeways (Premium Option)**
-    - Website: shapeways.com
+    - Website: https://www.shapeways.com
     - Upload 4 STL files
     - Cost: ~$60–80 total | Lead time: 7–14 days
     - Quality: Professional | Finish: Nylon pre-finished
