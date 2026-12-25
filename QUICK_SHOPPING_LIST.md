@@ -5,13 +5,14 @@
 ### **PHASE 1: Amazon (Order Today — Arrive 2–5 Days)**
 
 #### Display & Microcontroller
-1. **Waveshare ESP32-S3 1.46" Round Display**
-   - Amazon: https://www.amazon.com/s?k=Waveshare+ESP32-S3+1.46+round+display (ASIN: B0D2QQ3JDZ)
-   - Cost: ~$27 | Qty: 1
+1. **Waveshare ESP32-S3 3.5" Capacitive Touch Display (Type B)**
+   - Amazon: https://www.amazon.com/s?k=Waveshare+ESP32-S3+3.5+inch+Type+B (ASIN: B0D31KHXC3)
+   - Cost: ~$55 | Qty: 1
+   - **Why:** 3.5" gives excellent telemetry readability; 320×480 pixels; QSPI interface faster than 2.1"
 
-2. **Waveshare ESP32-S3 1.69" Rectangular Display** (Alternative, $5 cheaper)
-   - Amazon: https://www.amazon.com/s?k=Waveshare+ESP32-S3+1.69+rectangular (ASIN: B0CPPQJ26B)
-   - Cost: ~$22 | Qty: 1
+2. **Alternative: Waveshare ESP32-S3 2.1" Rectangular Display** (Compact option)
+   - Amazon: https://www.amazon.com/s?k=Waveshare+ESP32-S3+2.1+rectangular (ASIN: B0CPPQJ2G8)
+   - Cost: ~$30 | Qty: 1
 
 3. **USB-C Cable (2m)**
    - Amazon: https://www.amazon.com/s?k=USB-C+cable+2m+braided (ASIN: B07VFDRWFV)
@@ -108,7 +109,7 @@
 
 ---
 
-**Phase 1 Subtotal: ~$180–190** ✅
+**Phase 1 Subtotal: ~$191–201** ✅
 
 **Add all 23 items to cart now. Expected delivery: 3–7 days.**
 
@@ -186,7 +187,7 @@
 
 If you want to **test electronics before committing to 3D printing**, order just these:
 
-1. Waveshare ESP32-S3 Display — $22–27
+1. Waveshare ESP32-S3 3.5" Display — $55
 2. Adafruit BNO085 IMU — $30
 3. Veepeak OBDCheck BLE — $32
 4. 18650 LiFePO4 cell — $7
@@ -197,7 +198,7 @@ If you want to **test electronics before committing to 3D printing**, order just
 9. Perfboard — $5
 10. Solder — $6
 
-**Bench Testing Subtotal: ~$128**
+**Bench Testing Subtotal: ~$139**
 
 Gives you a working telemetry system to test firmware & Home Assistant integration before investing in 3D printing.
 
@@ -207,10 +208,10 @@ Gives you a working telemetry system to test firmware & Home Assistant integrati
 
 | Phase | Category | Cost | Timeline | Action |
 |-------|----------|------|----------|--------|
-| **1** | Amazon Fast | ~$180 | 2–5 days | ✅ Order NOW |
+| **1** | Amazon Fast | ~$191 | 2–5 days | ✅ Order NOW |
 | **2** | AliExpress Slow | ~$13 | 2–4 weeks | Add to cart (slow shipping OK) |
 | **3** | 3D Printing | $20–80 | Varies | Submit after firmware ready |
-| | **TOTAL** | **$213–273** | **2–4 weeks** | |
+| | **TOTAL** | **$224–284** | **2–4 weeks** | |
 
 ---
 

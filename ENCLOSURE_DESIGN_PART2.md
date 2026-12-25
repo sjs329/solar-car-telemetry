@@ -77,27 +77,27 @@
 - **Paid**: SolidWorks, Fusion 360 (commercial), OnShape
 - **Slicer Tools**: Cura 5.6+, PrusaSlicer, SuperSlicer
 
-### **10.2 Front Bezel (Part 1 — Circular Display)**
+### **10.2 Front Bezel (Part 1 — Rectangular Display, 2.1")**
 
-**Filename:** `telemetry_bezel_round_v2.step` or `.f3d`
+**Filename:** `telemetry_bezel_rect_2.1in_v1.step` or `.f3d`
 
 **Sketch Outline (2D):**
 ```
 Front View (looking at windshield):
                  ↑
               12 mm
-        ┌─────────────┐  ← Sun hood tip
-        │   /     \   │
-        │  /       \  │
-        │ |  Ø62mm  | │  ← Display cutout
-        │ |   LCD   | │
-        │  \       /  │
-        │   \     /   │  ← Bezel frame (2 mm thick)
-        └─────────────┘
+        ┌──────────────────┐  ← Sun hood tip
+        │   /          \   │
+        │  /            \  │
+        │ |  76 × 122mm  | │  ← Display cutout (2.1" rect)
+        │ |     LCD      | │
+        │  \            /  │
+        │   \          /   │  ← Bezel frame (2 mm thick)
+        └──────────────────┘
         │  ← 10 mm radius fillet
         
-       95 mm (width)
-       115 mm (height with sun hood)
+       120 mm (width)
+       140 mm (height with sun hood)
 
 Side View (looking from driver's door):
                 │

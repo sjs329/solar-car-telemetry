@@ -28,29 +28,30 @@
 ## 2. Component Stack (Front to Back)
 
 ```
-┌─────────────────────────────────────────┐  Z = 0 mm
-│      Front Bezel (ASA, Matte Black)     │  
-│  ┌────────────────────────────────────┐ │
-│  │  10–15 mm Sun Hood / Brow          │ │
-│  │  (blocks windshield glare)         │ │
-│  ├────────────────────────────────────┤ │
-│  │  Display Cutout (Circular or Rect) │ │
-│  │  - 1.46" Round: Ø62 mm (IPS layer) │ │
-│  │  - 1.69" Rect: 60×80 mm           │ │
-│  │  - Recessed 2 mm for screen bezel  │ │
-│  └────────────────────────────────────┘ │
-└─────────────────────────────────────────┘  Z = 3 mm
+┌──────────────────────────────────────────┐  Z = 0 mm
+│      Front Bezel (ASA, Matte Black)      │  
+│  ┌────────────────────────────────────┐  │
+│  │  12–15 mm Sun Hood / Brow          │  │
+│  │  (blocks windshield glare)         │  │
+│  ├────────────────────────────────────┤  │
+│  │  Display Cutout (Rectangular)      │  │
+│  │  - 3.5" Rect: 150 × 240 mm         │  │
+│  │  - Recessed 2 mm for screen bezel  │  │
+│  │  - Excellent readability!          │  │
+│  └────────────────────────────────────┘  │
+└──────────────────────────────────────────┘  Z = 3 mm
 
-┌─────────────────────────────────────────┐  Z = 3 mm
-│    ESP32-S3 Display Module              │
-│  ┌────────────────────────────────────┐ │
-│  │  40×40 mm touch screen IPS LCD     │ │
-│  │  40×50 mm PCB (backside)           │ │
-│  │  - USB-C connector facing down     │ │
-│  │  - 4 corner mount pins (M2.5)      │ │
-│  └────────────────────────────────────┘ │
-│    JST PH 2-pin to battery & power     │
-└─────────────────────────────────────────┘  Z = 8 mm
+┌──────────────────────────────────────────┐  Z = 3 mm
+│    ESP32-S3 Display Module (3.5")        │
+│  ┌────────────────────────────────────┐  │
+│  │  150 × 240 mm touch screen IPS LCD │  │
+│  │  ~70 × 70 mm PCB (backside)        │  │
+│  │  - USB-C connector facing down     │  │
+│  │  - 4 corner mount pins (M2.5)      │  │
+│  │  - Camera interface (optional)     │  │
+│  └────────────────────────────────────┘  │
+│    JST PH 2-pin to battery & power      │
+└──────────────────────────────────────────┘  Z = 8 mm
 
 ┌─────────────────────────────────────────┐  Z = 8 mm
 │    Middle Spacer / Bracket (ASA, 5 mm)  │
@@ -130,14 +131,18 @@
 
 ### **3.1 Overall Enclosure Size**
 
+**Updated for 3.5" Rectangular Display:**
+
 | Measurement | Value | Notes |
 |-------------|-------|-------|
-| **Width (X)** | 95 mm | Fits palm of hand; visible from driver without obstruction |
-| **Height (Y)** | 115 mm | Includes 10 mm sun hood protrusion |
-| **Depth (Z)** | 30 mm | Total stack + ball socket offset |
-| **Weight (Dry)** | ~95 g | Enclosure + electronics |
-| **Weight (w/ Battery)** | ~150 g | Fits standard friction-pad mount |
-| **Center of Mass** | ~12 mm from rear | Balanced for ball socket mounting |
+| **Width (X)** | 160 mm | 3.5" display width; tablet-sized for windshield |
+| **Height (Y)** | 250 mm | 3.5" display height; significant visual presence |
+| **Depth (Z)** | 40 mm | Slightly thicker to accommodate larger module |
+| **Weight (Dry)** | ~140 g | Enclosure + electronics |
+| **Weight (w/ Battery)** | ~210 g | With 18650 LiFePO4 cell |
+| **Center of Mass** | ~15 mm from rear | Balanced for ball socket mounting |
+| **Display Cutout** | 150 × 240 mm | 3.5" rectangular; excellent data visibility |
+| **Comparison** | Small tablet | Similar to iPad Mini in width, but portrait orientation |
 
 ### **3.2 Front Bezel Specifications**
 
