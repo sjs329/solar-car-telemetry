@@ -5,44 +5,47 @@
 ### **PHASE 1: Amazon (Order Today — Arrive 2–5 Days)**
 
 #### Display & Microcontroller
-1. **Waveshare ESP32-S3 3.5" Capacitive Touch Display (Type B)**
-   - Amazon: https://www.amazon.com/s?k=Waveshare+ESP32-S3+3.5+inch+Type+B (ASIN: B0D31KHXC3)
+1. **✅ PURCHASED: Waveshare ESP32-S3-Touch-LCD-3.5**
+   - Amazon: https://www.amazon.com/dp/B0F3WS2W5R (ASIN: **B0F3WS2W5R**)
    - Cost: ~$55 | Qty: 1
-   - **Why:** 3.5" gives excellent telemetry readability; 320×480 pixels; QSPI interface faster than 2.1"
+   - **Specs:** 3.5" IPS 320×480, ESP32-S3R8, 16 MB Flash, 8 MB Octal PSRAM, ST7796+FT6336, Wi-Fi+BT5 LE
+   - **Note:** "3.5" (not "3.5B") — ST7796 (SPI) + FT6336 touch. Check PCB silkscreen.
+   - ⚠️ **TCA9554 (0x20) MUST be initialized before LCD or screen stays in reset**
 
-2. **Alternative: Waveshare ESP32-S3 2.1" Rectangular Display** (Compact option)
-   - Amazon: https://www.amazon.com/s?k=Waveshare+ESP32-S3+2.1+rectangular (ASIN: B0CPPQJ2G8)
-   - Cost: ~$30 | Qty: 1
-
-3. **USB-C Cable (2m)**
+2. **USB-C Cable (2m)**
    - Amazon: https://www.amazon.com/s?k=USB-C+cable+2m+braided (ASIN: B07VFDRWFV)
    - Cost: ~$6 | Qty: 1
 
 #### Sensors & OBD-II
-4. **Adafruit BNO085 9-DoF Fusion Breakout**
-   - Adafruit.com: https://www.adafruit.com/product/4754
-   - Amazon: https://www.amazon.com/s?k=Adafruit+BNO085+9-DoF (Part #4754)
-   - Cost: ~$30 | Qty: 1
+3. **✅ PURCHASED: EC Buying BNO085 IMU**
+   - Amazon: https://www.amazon.com/dp/B0CDGZMLPP (ASIN: **B0CDGZMLPP**)
+   - Cost: ~$18 | Qty: 1
+   - **Wiring:** SDA→GPIO8, SCL→GPIO7, INT→GPIO17 (deep sleep wake), RST→GPIO21, VCC→3V3
+   - **I2C Address:** 0x4B (default)
+   - **Library:** `Adafruit_BNO08x`
 
-5. **Veepeak OBDCheck BLE Adapter**
-   - Amazon: https://www.amazon.com/Veepeak-OBDCheck-Bluetooth-Diagnostic-Scanner/dp/B00554YKOI (ASIN: B00554YKOI)
+4. **✅ PURCHASED: Veepeak OBDCheck BLE Adapter**
+   - Amazon: https://www.amazon.com/dp/B073XKQQQW (ASIN: **B073XKQQQW**)
    - Cost: ~$32 | Qty: 1 (buy 2 if supporting 2 vehicles)
+   - **GATT:** Service 0xFFF0, Write 0xFFF2, Notify 0xFFF1
+   - ⚠️ **2023 Tucson:** Use `010D` speed (not `010C` RPM) for driving detection
 
-6. **I2C Sensor Cable (1m, Dupont F-F)**
+5. **I2C Sensor Cable (1m, Dupont F-F)**
    - Amazon: https://www.amazon.com/s?k=Dupont+cable+female+female+1m (ASIN: B08F7N6KP5)
    - Cost: ~$5 | Qty: 1
 
 #### Power & Charging
-7. **ZEUS 18650 LiFePO4 Cell (1500 mAh)**
-   - Amazon: https://www.amazon.com/s?k=ZEUS+LiFePO4+18650+1500mAh (ASIN: B09DQ5VFHS)
-   - Cost: ~$7 | Qty: 1 (buy 2 for spare/second vehicle)
+6. **✅ PURCHASED: LiFePO4 1500mAh 2-Pack**
+   - Amazon: https://www.amazon.com/dp/B0F487TTDY (ASIN: **B0F487TTDY**)
+   - Cost: ~$14 | Qty: 1 (2-pack)
+   - ⚠️ **CRITICAL: DO NOT plug into Waveshare BAT/J7 connector** — AXP2101 defaults to 4.2V Li-Ion charging; LiFePO4 max is 3.65V. Use external CN3058 charger or 3V3 rail integration.
 
-8. **5V / 2.5W Monocrystalline Solar Panel (178×88mm)**
+7. **5V / 2.5W Monocrystalline Solar Panel (178×88mm)**
    - Amazon: https://www.amazon.com/s?k=5V+2.5W+solar+panel+monocrystalline+178x88 (ASIN: B08Z1RPNZC)
    - Cost: ~$15 | Qty: 1
 
 #### Fasteners & Hardware
-9. **Nylon M2.5 Screws (20 pack, 10–15mm)**
+8. **Nylon M2.5 Screws (20 pack, 10–15mm)**
    - Amazon: https://www.amazon.com/s?k=nylon+M2.5+screw+10mm+pack (ASIN: B08FDD3PJY)
    - Cost: ~$4 | Qty: 1
 

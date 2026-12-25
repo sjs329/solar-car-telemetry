@@ -6,14 +6,18 @@
 
 | Component | Model | Supplier | Part # / Link | Cost | Lead Time | Notes |
 |-----------|-------|----------|---------------|------|-----------|-------|
-| **ESP32-S3 1.46" Round Display** | Waveshare ESP32-S3 Round | Amazon | B0D2QQ3JDZ | $27 | 2–5 days | 412×412 IPS, touch, RGB backlight |
-| **ESP32-S3 1.69" Rect Display** | Waveshare ESP32-S3 Rect | Amazon | B0CPPQJ26B | $22 | 2–5 days | 240×280 IPS, good for graphs |
+| **✅ PURCHASED: ESP32-S3 3.5" Touch Display** | Waveshare ESP32-S3-Touch-LCD-3.5 | Amazon | **B0F3WS2W5R** | ~$55 | 2–5 days | 320×480 IPS, ST7796 (SPI) + FT6336 touch, 16 MB Flash, 8 MB Octal PSRAM |
 | **USB-C Cable (Bench)** | Generic 2m | Amazon | — | $6 | 1–2 days | For firmware flashing |
+
+> **Board revision note:** "3.5" = ST7796 (SPI) + FT6336 touch (I2C). "3.5B" = AXS15231B (QSPI). Check PCB silkscreen.
+>
+> **Onboard I2C bus (SDA=GPIO 8, SCL=GPIO 7):** AXP2101 PMIC (0x34), TCA9554 I/O Expander (0x20), QMI8658 IMU (0x6B, unused), PCF85063 RTC (0x51), ES8311 Audio (0x18)
+>
+> ⚠️ **CRITICAL — TCA9554 must be initialized before LCD driver or screen stays in reset.**
 
 **Supplier Preference:**
 - **Amazon Prime:** Best for fast shipping (2–5 days)
-- **Waveshare Direct:** Sometimes cheaper ($2 less) but 2–3 week lead time from China
-- **AliExpress:** Cheapest but 3–4 week lead time (not recommended unless patient)
+- **Waveshare Direct:** Sometimes cheaper but 2–3 week lead time from China
 
 ---
 
@@ -21,11 +25,21 @@
 
 | Component | Model | Supplier | Part # / Link | Cost | Lead Time | Notes |
 |-----------|-------|----------|---------------|------|-----------|-------|
-| **BNO085 Fusion IMU** | Adafruit 9-DoF | Adafruit | #4754 | $30 | 3–5 days | Gravity-compensated linear accel, I2C/UART |
-| **BNO085 Alt** | CJMCU Breakout | AliExpress | — | $18 | 2–3 wks | Cheaper but slower delivery |
+| **✅ PURCHASED: BNO085 Fusion IMU** | EC Buying BNO080/BNO085 | Amazon | **B0CDGZMLPP** | ~$18 | 2–5 days | 9-DoF SiP, I2C 0x4B, gravity-compensated linear accel, INT→GPIO17 |
 | **I2C Cable (1m)** | Dupont F-F | Amazon | — | $5 | 1–2 days | 4-pin SDA/SCL/+3.3V/GND |
 
-**Recommendation:** Buy from **Adafruit** (official breakout, excellent firmware support)
+> **I2C wiring:** SDA→GPIO 8, SCL→GPIO 7, INT→GPIO 17 (RTC wake), RST→GPIO 21, VCC→3V3 from J8 header
+>
+> **Address:** 0x4B default (0x4A if ADDR/ADO pulled low). Does NOT conflict with any onboard Waveshare devices.
+>
+> **Key advantage:** BNO085 `SH2_LINEAR_ACCELERATION` report subtracts gravity regardless of mount angle.
+> No manual calibration or coordinate rotation needed.
+>
+> **Library:** `Adafruit_BNO08x` (or SparkFun BNO080 library)
+>
+> **Note:** The Waveshare board also has an onboard QMI8658 IMU (I2C 0x6B) but it is **not used** — BNO085 provides superior 9-DoF fusion.
+
+**Recommendation:** Amazon **B0CDGZMLPP** (verified purchased)
 
 ---
 
@@ -33,16 +47,24 @@
 
 | Component | Model | Supplier | Part # / Link | Cost | Lead Time | Notes |
 |-----------|-------|----------|---------------|------|-----------|-------|
-| **Veepeak OBDCheck BLE** | Veepeak Mini BLE | Amazon | B00554YKOI | $32 | 2–5 days | ⭐ Recommended (low power, BLE native) |
-| **Veepeak OBDCheck BLE+** | Veepeak BLE+ | Amazon | B07JZMVDCB | $37 | 2–5 days | Slight improvements over original |
-| **FitEngine OBD2 BLE** | Generic clone | AliExpress | — | $12 | 3–4 wks | ⚠️ Quality inconsistent; avoid cheap ELM327 v2.1 |
+| **✅ PURCHASED: Veepeak OBDCheck BLE** | Veepeak OBDCheck BLE | Amazon | **B073XKQQQW** | ~$32 | 2–5 days | BLE 4.0, ELM327-compatible, auto-sleep when vehicle off |
 
-**Critical Note:** Avoid cheap $10 clone ELM327 v2.1 adapters—they:
-- Use Classic Bluetooth (high power draw, drains 18650 quickly)
-- Require 1+ minute boot time
-- Poor CAN bus compliance
+> **GATT Profile:**
+> - Service: `0xFFF0` (`0000fff0-0000-1000-8000-00805f9b34fb`)
+> - Write TX: `0xFFF2` — send AT commands / PIDs
+> - Notify RX: `0xFFF1` — receive responses
+>
+> **AT Init sequence** (`\r`-terminated): `ATZ\r` → `ATE0\r` → `ATL0\r` → `ATS0\r` → `ATSP0\r`
+>
+> **Speed poll:** `010D1\r` (trailing `1` = immediate return; avoids 200 ms timeout)
+>
+> **Parse:** `"410DXX"` → `speed_kmh = strtol("XX", NULL, 16)`
+>
+> ⚠️ **2023 Tucson:** Do NOT use `010C` (RPM) for driving detection — EV-mode coasting sets RPM=0. Use `010D` speed + BNO085 motion only.
 
-**Recommendation:** Invest in **Veepeak OBDCheck BLE** (official, proven reliable)
+**Critical Note:** Avoid cheap $10 clone ELM327 v2.1 adapters — Classic Bluetooth, slow boot, poor CAN compliance.
+
+**Recommendation:** Invest in **Veepeak OBDCheck BLE** (ASIN: B073XKQQQW — verified purchased)
 
 ---
 
@@ -52,16 +74,22 @@
 
 | Component | Model | Supplier | Part # / Link | Cost | Lead Time | Notes |
 |-----------|-------|----------|---------------|------|-----------|-------|
-| **LiFePO4 18650 Cell** | ZEUS 1500 mAh | Amazon | B09DQ5VFHS | $7 | 2–5 days | 3.2V, safe for 60°C+ heat |
-| **LiFePO4 Bundle (2×)** | Generic 2-pack | AliExpress | — | $12 | 2–3 wks | Spare for second vehicle |
-| **18650 Test Kit** | Nitecore D2 Charger | Amazon | B00IVY47OY | $30 | 2–5 days | For bench testing & calibration |
+| **✅ PURCHASED: LiFePO4 1500mAh (2-Pack)** | 3.2V 1500mAh LiFePO4 | Amazon | **B0F487TTDY** | ~$14 | 2–5 days | 3.2V nominal, 3.65V max, 2.5V cutoff |
+
+> ⚠️ **CRITICAL SAFETY WARNING — AXP2101 OVERCHARGE RISK:**
+> The Waveshare board's AXP2101 PMIC defaults to **4.2V Li-Ion charging voltage**.
+> **DO NOT plug this LiFePO4 cell into the BAT/J7 connector** — it will overcharge
+> (max cell voltage is 3.65V) and permanently damage the cell.
+>
+> **Safe integration options:**
+> 1. External CN3058 LiFePO4 charger (3.6V cutoff) → 3.2V→5V boost → Waveshare 5V/VBUS pin
+> 2. Regulated 3.3V buck-boost from CN3058/LiFePO4 → Waveshare 3V3 pin (leave BAT disconnected)
 
 **Why LiFePO4 over Li-Ion:**
-- Thermal safe range: 0–60°C (storage), 0–50°C (charging)
-- Standard Li-Ion: 0–45°C (storage), 0–40°C (charging)
-- Dashboard temp can reach 70°C in summer; LiFePO4 won't degrade
+- Thermal safe range: 0–60°C (storage) — dashboard temps can reach 70°C in summer
+- LiFePO4 won't degrade or risk thermal runaway at dash temperatures
 
-**Recommendation:** Buy **ZEUS 18650 LiFePO4** from Amazon (verified safe chemistry)
+**Recommendation:** Amazon **B0F487TTDY** (verified purchased, 2-pack)
 
 ---
 
@@ -245,10 +273,10 @@ Gate: GPIO18 ──[100kΩ pull-up]─── +3.3V
 Target: Arrive within 1–2 weeks
 
 **Electronics (Amazon):**
-- [ ] Waveshare ESP32-S3 Display (round or rect) — $22–27
-- [ ] Adafruit BNO085 IMU — $30
-- [ ] Veepeak OBDCheck BLE dongle — $32
-- [ ] ZEUS 18650 LiFePO4 cell — $7
+- [ ] Waveshare ESP32-S3-Touch-LCD-3.5 — ASIN **B0F3WS2W5R** (~$55)
+- [ ] EC Buying BNO085 IMU — ASIN **B0CDGZMLPP** (~$18)
+- [ ] Veepeak OBDCheck BLE dongle — ASIN **B073XKQQQW** (~$32)
+- [ ] LiFePO4 1500mAh 2-Pack — ASIN **B0F487TTDY** (~$14)
 - [ ] 5V/2.5W Solar panel — $15
 - [ ] USB-C cable — $6
 - [ ] I2C cable (1m) — $5

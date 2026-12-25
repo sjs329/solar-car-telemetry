@@ -2,6 +2,17 @@
 
 ## 📚 All Documents
 
+### **Hardware Context (Verified Purchased Components)**
+- **[HARDWARE_CONTEXT.md](/root/HARDWARE_CONTEXT.md)** — Reference document for exact purchased hardware
+  - ✅ Waveshare ESP32-S3-Touch-LCD-3.5 (ASIN: B0F3WS2W5R) — full pinout + onboard I2C map
+  - ✅ EC Buying BNO085 (ASIN: B0CDGZMLPP) — I2C 0x4B, INT→GPIO17, RST→GPIO21
+  - ✅ Veepeak OBDCheck BLE (ASIN: B073XKQQQW) — GATT UUIDs FFF0/FFF1/FFF2, AT sequence
+  - ✅ LiFePO4 1500mAh 2-Pack (ASIN: B0F487TTDY) — ⚠️ AXP2101 overcharge warning
+  - ✅ Onboard I2C map: TCA9554 (0x20), AXP2101 (0x34), BNO085 (0x4B), PCF85063 (0x51), QMI8658 (0x6B, unused)
+  - ✅ State machine: STATE_SLEEP / STATE_DRIVING / STATE_PARKED_UPLOAD
+
+---
+
 ### **Project Specification**
 - **Car_Telemetry_Display_Project_Spec.md** (Attached)
   - Project goals, requirements, and hardware overview
@@ -15,14 +26,19 @@
 **[FIRMWARE_ARCHITECTURE.md](/root/FIRMWARE_ARCHITECTURE.md)** (~13 KB)
 
 Covers:
-- ✅ Power modes (IDLE, ACTIVE, UPLOAD deep sleep)
+- ✅ Power modes (STATE_SLEEP, STATE_DRIVING, STATE_PARKED_UPLOAD)
 - ✅ Dual-core architecture (Core 0: sensors, Core 1: UI)
-- ✅ IMU driver (BNO085, gravity-compensated accel)
-- ✅ OBD-II BLE polling (Veepeak OBDCheck)
-- ✅ Ring log storage (32-byte samples to Flash)
+- ✅ Exact GPIO map: GPIO 6 backlight, GPIO 7/8 I2C, GPIO 17 BNO085 INT, GPIO 21 BNO085 RST
+- ✅ Onboard I2C device map (TCA9554 0x20, AXP2101 0x34, BNO085 0x4B, PCF85063 0x51, QMI8658 0x6B)
+- ✅ ⚠️ TCA9554 must init before LCD (critical boot sequence)
+- ✅ IMU driver (BNO085, SH2_LINEAR_ACCELERATION, gravity subtracted regardless of mount angle)
+- ✅ OBD-II BLE (GATT FFF0/FFF1/FFF2, AT init sequence, 010D1 parsing)
+- ✅ ⚠️ 2023 Tucson: use 010D speed (not 010C RPM) for driving detection
+- ✅ Ring log storage (32-byte samples, LittleFS or microSD)
 - ✅ LVGL UI (4-tile tileview: gauge, graph, logs, status)
 - ✅ Wi-Fi upload to Home Assistant
-- ✅ Battery management (LiFePO4, ADC monitoring)
+- ✅ Battery management (AXP2101 SOC via I2C)
+- ✅ ⚠️ AXP2101 battery safety warning (do not use BAT/J7 with LiFePO4)
 - ✅ Error handling & fallbacks
 - ✅ Boot sequence & testing checklist
 
@@ -194,16 +210,16 @@ Covers:
 - [ ] Expect delivery in 2–5 days
 
 ### **Upon Receipt (Phase 1)**
-- [ ] Display powers on and shows graphics
-- [ ] IMU responds on I2C (address 0x28 or 0x29)
+- [ ] Display powers on and shows graphics (after TCA9554 init)
+- [ ] I2C scan confirms: 0x18, 0x20, 0x34, 0x4B, 0x51 (and 0x6B for onboard QMI8658)
 - [ ] Battery measures 3.2V ±0.1V
 - [ ] Solar panel outputs 5–6V in sunlight
-- [ ] All 23 items accounted for
+- [ ] All items accounted for
 
 ### **Bench Testing (Week 1)**
 - [ ] Connect display to USB-C
-- [ ] Load test firmware
-- [ ] Read IMU sensor values via serial monitor
+- [ ] Load test firmware; verify TCA9554 (0x20) initialized before LCD
+- [ ] Read BNO085 (0x4B) linear accel via serial monitor (should be ~0 m/s² at rest)
 - [ ] Configure Home Assistant webhook URL
 - [ ] Verify Wi-Fi network is 2.4 GHz
 
@@ -218,7 +234,7 @@ Covers:
 - [ ] Assemble electronics in bench test
 - [ ] Stack components into enclosure
 - [ ] Verify all mounting holes align
-- [ ] Test power gating (backlight on/off)
+- [ ] Test backlight GPIO 6 (LOW=off, HIGH=on)
 
 ### **Vehicle Deployment (Week 4)**
 - [ ] Install friction pad (Tucson) or wedge clip (Legacy)
@@ -275,14 +291,15 @@ Week 4:  Deploy in vehicle, verify data upload
 
 | Feature | Benefit |
 |---------|---------|
-| **Deep Sleep (10–20 µA)** | 24+ hour garage standby on 1500 mAh battery |
-| **IMU Hardware Interrupt** | Wake instantly when car starts (door open) |
+| **Deep Sleep (10–20 µA)** | 24+ hour garage standby on 1500 mAh LiFePO4 |
+| **BNO085 INT on GPIO 17** | Wake instantly on motion; RTC-capable ext0/ext1 wake |
 | **Ring Log to Flash** | Local storage persists without SD card |
-| **BLE OBD-II** | No wires across dash; works indoors/tunnels |
+| **BLE OBD-II** | No wires across dash; Veepeak auto-sleeps when vehicle off |
 | **Solar Panel** | Charges during day; extends standby to 48+ hours |
 | **Quick-Release Mount** | Swap between vehicles in 10 seconds |
 | **Passive Thermal** | No fans; ventilation slots keep components cool |
 | **Home Assistant Integration** | Cloud-free data storage, local automations |
+| **AXP2101 Power Manager** | Onboard PMIC handles display rails + battery SOC |
 
 ---
 

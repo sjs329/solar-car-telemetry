@@ -11,10 +11,28 @@
 ## Quick Specs
 
 ### **Physical Dimensions**
-- **Overall:** 95 mm (W) × 115 mm (H, with sun hood) × 30 mm (D)
-- **Weight:** ~150 g (with battery)
-- **Display Options:** 1.46" Round (Ø 62 mm) OR 1.69" Rectangular (60 × 80 mm)
+- **Overall:** 165 mm (W) × 255 mm (H, with sun hood) × 40 mm (D)
+- **Weight:** ~210 g (with battery)
+- **Display:** Waveshare ESP32-S3-Touch-LCD-3.5 (ASIN: B0F3WS2W5R) — 3.5" IPS, 320×480
 - **Material:** ASA plastic, printed matte black
+
+### **Key GPIO Assignments**
+| GPIO | Function |
+|------|----------|
+| 6 | Backlight PWM — LOW=off (STATE_SLEEP), HIGH/PWM=on |
+| 7 | SCL (I2C shared bus) |
+| 8 | SDA (I2C shared bus) |
+| 17 | BNO085 INT — RTC-capable ext0/ext1 wake from deep sleep |
+| 21 | BNO085 RST — active-low reset |
+
+### **Onboard I2C Devices (GPIO 7/8)**
+| Address | Device | Note |
+|---------|--------|------|
+| 0x20 | TCA9554 I/O Expander | ⚠️ **Init FIRST** — controls LCD reset |
+| 0x34 | AXP2101 PMIC | Power mgmt + battery SOC |
+| 0x4B | BNO085 (external) | Primary IMU |
+| 0x51 | PCF85063 RTC | Timestamps |
+| 0x6B | QMI8658 (onboard) | Present but unused |
 
 ### **Component Stack (Front to Back)**
 1. **Front Bezel** (3 mm) — Display cutout + 12 mm sun hood
@@ -193,14 +211,15 @@ Material:      ~180 g total
 ### **Electronics**
 | Part | Cost | Source |
 |------|------|--------|
-| Waveshare ESP32-S3 Display (1.46" or 1.69") | $22–27 | Amazon / Waveshare direct |
-| Adafruit BNO085 IMU | $30 | Adafruit / Amazon |
-| 18650 LiFePO4 Cell (1500 mAh) | $7 | Amazon / AliExpress |
+| Waveshare ESP32-S3-Touch-LCD-3.5 (ASIN: B0F3WS2W5R) | ~$55 | Amazon |
+| EC Buying BNO085 IMU (ASIN: B0CDGZMLPP) | ~$18 | Amazon |
+| LiFePO4 1500mAh 2-Pack (ASIN: B0F487TTDY) | ~$14 | Amazon |
 | CN3058 Solar Charger | $8 | AliExpress |
 | 5V / 2.5W Solar Panel | $15 | Amazon / AliExpress |
-| MOSFET + supporting components | $5 | Generic electronics supplier |
 
-**Total Electronics:** ~$87–92
+> ⚠️ **CRITICAL:** AXP2101 PMIC defaults to 4.2V Li-Ion charging. **DO NOT plug LiFePO4 cell into BAT/J7 connector.** Use external CN3058 charger.
+
+**Total Electronics:** ~$110
 
 ### **Mechanical Hardware**
 | Part | Cost | Source |

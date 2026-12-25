@@ -71,7 +71,7 @@
 │  │  Y-axis = car lateral              │ │
 │  │  Z-axis = car vertical (gravity)   │ │
 │  │  → I2C cable to middle spacer      │ │
-│  │  → INT pin to GPIO8 (RTC wake)     │ │
+│  │  → INT pin to GPIO 17 (RTC wake)   │ │
 │  └────────────────────────────────────┘ │
 │    (Gravity component should read ~1.0G)│
 └─────────────────────────────────────────┘  Z = 18 mm
@@ -183,7 +183,7 @@
 
 **Purpose:**
 - Separates display layer from IMU layer
-- Routes I2C cable (SDA/SCL) from IMU to display
+- Routes I2C cable (SDA=GPIO 8, SCL=GPIO 7) from IMU to display J8 header
 - Guides power distribution (JST splitter)
 - Houses I2C pull-up resistors (optional on breakout)
 
@@ -257,30 +257,25 @@
 - Thin 1mm silicone thermal pad under IC for heat dissipation to rear shell
 - Expected dissipation: <0.5W (low LDO drop on 3.6V cutoff)
 
-### **4.3 Power Gating MOSFET (Backlight Control)**
+### **4.3 Backlight Control (AXP2101 + GPIO 6)**
 
-**Location:** Mounted on power bay or side bracket
-**Component:** High-side P-channel MOSFET (e.g., AO4407 or similar)
-- Drain → Backlight +5V from display (white wire)
-- Source → Display power pin
-- Gate → GPIO18 via 100 kΩ pull-up resistor
-- Body diode protection: Schottky diode across D-S if needed
+**Backlight PWM:** GPIO 6 — directly controlled via ESP32-S3 GPIO
+- `gpio_set_level(GPIO_NUM_6, 1)` = backlight on
+- `gpio_set_level(GPIO_NUM_6, 0)` = backlight off (STATE_SLEEP)
+- PWM via `ledc_` driver for brightness control
 
-**Driver Circuit:**
-```
-GPIO18 ───[100kΩ]───┬────── +3.3V
-                    │
-                    └─── MOSFET Gate
-                    
-Backlight +5V ─── D (MOSFET) ─── G ─── GND
-                   S (MOSFET)
-                   │
-                   └─── +5V to LED backlight
-```
+**AXP2101 PMIC (I2C 0x34):**
+- Manages display power rails (LCD VCC, touch VCC)
+- Must be configured via I2C to enable/disable display power in STATE_SLEEP
+- Read state-of-charge for battery % display
 
-**Soft-Start RC Network:**
-- 100Ω resistor + 10µF capacitor on gate for inrush current limiting
-- Prevents display flicker when power-on
+> ⚠️ **CRITICAL BATTERY WARNING:**
+> The AXP2101 PMIC defaults to **4.2V Li-Ion charging voltage**.
+> **DO NOT connect the LiFePO4 cell (max 3.65V) to the BAT/J7 connector.**
+> Use external CN3058 charger (3.6V cutoff) → 5V boost → Waveshare 5V pin,
+> OR regulated 3.3V buck-boost → Waveshare 3V3 pin (BAT disconnected).
+
+**No external MOSFET needed** — AXP2101 handles display power gating internally.
 
 ---
 
@@ -479,8 +474,9 @@ Backlight +5V ─── D (MOSFET) ─── G ─── GND
    - Place BNO085 breakout on standoffs
    - Verify orientation: X-axis → windshield direction
    - Tighten screws firmly (not over-tightened, avoid PCB flex)
-   - Solder I2C wires: SDA/SCL to breakout → route through side channel
-   - Solder INT wire: GPIO8 → route to power bay
+   - Solder I2C wires: SDA→GPIO 8, SCL→GPIO 7, routed through side channel
+   - Solder INT wire: GPIO 17 (RTC-capable, ext0/ext1 wake from deep sleep) → route to J8 header
+   - Solder RST wire: GPIO 21 → route to J8 header
 
 3. **Mount Battery Cell**
    - Insert 18650 LiFePO4 into cradle cradle with (+) end facing contacts
@@ -495,15 +491,10 @@ Backlight +5V ─── D (MOSFET) ─── G ─── GND
    - Solder OUT wires (battery): Connect to spring contacts OR JST plug
    - Test LED indicator powers on (may require solar input)
 
-5. **Assemble Power Gating Circuit**
-   - Solder MOSFET, pull-up resistor, and RC soft-start to small perfboard
-   - Mount on side bracket with nylon screws
-   - Connect: GPIO18 → gate; backlight +5V → drain; +3.3V → body pull-up
-
-6. **Connect Display Module**
-   - Solder JST PH 2-pin connector to display power pads (if not factory)
-   - Route JST cable downward through middle spacer power channel
-   - Connect JST to MOSFET output (backlight) and battery positive via JST splitter
+5. **Backlight & Power Wiring**
+   - Backlight: GPIO 6 → PWM pin on J8 header expansion
+   - AXP2101 controls display rail — configure via I2C (0x34) during init
+   - No external MOSFET needed for backlight gating
 
 ---
 

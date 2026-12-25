@@ -2,90 +2,114 @@
 
 ## 1. High-Level System Design
 
+### Hardware Platform
+- **MCU Board:** Waveshare ESP32-S3-Touch-LCD-3.5 (ASIN: B0F3WS2W5R)
+  - ESP32-S3R8, dual-core LX7 @ 240 MHz, 16 MB Flash, 8 MB Octal PSRAM
+  - Display: 3.5" IPS, 320×480, ST7796 (SPI) + FT6336 touch (I2C)
+  - Backlight PWM: **GPIO 6**
+  - Onboard I2C bus: **SDA = GPIO 8, SCL = GPIO 7**
+- **IMU:** EC Buying BNO085 (ASIN: B0CDGZMLPP) — INT → **GPIO 17**, RST → **GPIO 21**
+- **OBD-II:** Veepeak OBDCheck BLE (ASIN: B073XKQQQW) — BLE GATT (service `0xFFF0`)
+- **Battery:** LiFePO4 3.2V 1500mAh 2-pack (ASIN: B0F487TTDY) — see **critical warning** in §4.5
+
+> ⚠️ **CRITICAL — BOARD BOOT SEQUENCE:**
+> The TCA9554 I/O expander (0x20) controls the LCD reset line (EXIO1).
+> **You MUST initialize TCA9554 before initializing the LCD driver** or the screen stays
+> in reset and will not display anything.
+
+### Onboard I2C Device Map (GPIO 7/8 bus)
+
+| Address | Device | Role |
+|---------|--------|------|
+| 0x18 | ES8311 | Audio codec + mic (not used for telemetry) |
+| 0x20 | TCA9554 | I/O expander — **init FIRST; controls LCD reset** |
+| 0x34 | AXP2101 | PMIC — power rails, battery telemetry, charging |
+| 0x4B | BNO085 | External IMU — primary motion sensor |
+| 0x51 | PCF85063 | RTC — real-time clock with backup battery header |
+| 0x6B | QMI8658 | Onboard IMU — **present but unused** (superseded by BNO085) |
+
 ### Core Responsibilities
 **Core 0 (Sensor & BLE):**
-- IMU sampling at 50–100 Hz with hardware interrupt (`INT` pin)
+- BNO085 `SH2_LINEAR_ACCELERATION` reports at 50–100 Hz via hardware INT (GPIO 17)
 - OBD-II polling via BLE at 10–15 Hz
 - Motion detection and wake logic
-- Circular buffer ringlog writing to Flash
+- Circular buffer ringlog writing to Flash/SD
 
 **Core 1 (UI & Storage):**
 - LVGL Tileview rendering at 30 FPS
 - LittleFS / microSD buffered writes
-- Trip state machine (IN_PROGRESS → PARKED → UPLOAD)
+- Trip state machine (STATE_SLEEP → STATE_DRIVING → STATE_PARKED_UPLOAD)
 - Wi-Fi connection and HTTP POST to Home Assistant
 
 ---
 
 ## 2. Power & Sleep States
 
-### **IDLE** (Parked, No Motion)
+### **STATE_SLEEP** (Parked, No Motion)
 - **ESP32-S3:** Deep sleep (~10–20 µA)
-- **Display:** Off (backlight MOSFET gated to 0V)
-- **IMU:** Operational with hardware interrupt wired to RTC GPIO
-- **OBD-II:** Disconnected
-- **Trigger:** IMU motion or wake pin pulls GPIO37 (RTC GPIO)
+- **Display:** Off — GPIO 6 LOW (backlight PWM disabled); AXP2101 display rails disabled
+- **IMU:** BNO085 operational; hardware INT wired to RTC GPIO 17 (ext0/ext1 wake)
+- **OBD-II:** BLE disconnected
+- **Wake trigger:** BNO085 INT on GPIO 17 fires on motion
 
-### **ACTIVE** (Driving)
+### **STATE_DRIVING** (Driving)
 - **ESP32-S3:** Both cores running
-- **Core 0:** 50 Hz IMU + 10 Hz OBD-II polling
-- **Core 1:** 30 FPS LVGL redraw + ringlog writes every 100 ms
-- **Display:** Full brightness
-- **OBD-II:** Connected and streaming speed
-- **Trigger:** IMU detects acceleration or speed > 1 m/s
+- **Core 0:** BNO085 `SH2_LINEAR_ACCELERATION` @ 50–100 Hz + OBD-II `010D1` @ 10–15 Hz
+- **Core 1:** 30 FPS LVGL redraw + PSRAM ring buffer → LittleFS/SD writes
+- **Display:** Full brightness — GPIO 6 PWM active; AXP2101 display rails enabled
+- **OBD-II:** BLE connected and streaming speed
+- **Trigger:** BNO085 INT wakes from STATE_SLEEP; speed > 0 or linear accel > threshold
 
-### **UPLOAD** (Parked, Ready for Wi-Fi)
-- **ESP32-S3:** Cores active
-- **Core 0:** Minimal polling (watchdog only)
-- **Core 1:** Wi-Fi scan → connect to home network
-- **Transition:** After 2 min no motion + speed = 0
+### **STATE_PARKED_UPLOAD** (Parked, Uploading)
+- **Trigger:** speed == 0 AND BNO085 linear accel < 0.15 m/s² for 120 seconds
+- **Actions:** Disconnect BLE → turn off LCD backlight (GPIO 6 LOW) → connect Wi-Fi → POST queued trip files → delete uploaded logs → enter STATE_SLEEP
 
-### **CHARGING** (Any State)
-- CN3058 solar charger trickles current to 18650 LiFePO4 cell
-- Firmware samples ADC on VBAT pin every 10 sec
-- If battery crosses 90% threshold, brief haptic/screen notification
+### **Battery Charging**
+- **⚠️ WARNING:** AXP2101 PMIC defaults to **4.2V Li-Ion charging** — do **NOT** connect
+  the LiFePO4 cell to the BAT/J7 connector. See §4.5 for safe integration.
+- CN3058 LiFePO4 solar charger (3.6V termination) charges externally
+- AXP2101 battery telemetry read via I2C (0x34) for state-of-charge display
 
 ---
 
 ## 3. State Machine (Pseudo-Code)
 
 ```
-GLOBAL STATE: IDLE, ACTIVE, UPLOAD
+GLOBAL STATE: STATE_SLEEP, STATE_DRIVING, STATE_PARKED_UPLOAD
 
-TIMER motion_timeout_timer = 0
-TIMER upload_window_timer = 0
+#define PARKED_THRESHOLD_SEC   120    // 2 minutes
+#define PARKED_ACCEL_MAX_MS2   0.15f  // m/s²
+
+uint32_t parked_timer_sec = 0;
 
 void main_loop_core0() {
   // High-priority sensor I/O
   while (1) {
-    // Poll IMU INT pin and read 50 Hz
-    imu_read_accel_gyro_mag();
-    
-    // If STATE == ACTIVE:
-    //   Poll OBD-II speed every 100 ms (~10 Hz)
-    if (state == ACTIVE) {
-      ble_obd2_poll_speed(PID_010D);
+    // Read BNO085 SH2_LINEAR_ACCELERATION (gravity already subtracted)
+    imu_read_linear_accel();  // INT-driven on GPIO 17
+
+    // If STATE == STATE_DRIVING: poll OBD-II speed at 10–15 Hz
+    if (state == STATE_DRIVING) {
+      ble_obd2_write("010D1\r");   // 010D + trailing 1 = immediate response
+      // Parse response: "410DXX" → speed_kmh = strtol("XX", NULL, 16)
     }
-    
-    // Check motion & wake logic
-    float accel_magnitude = sqrt(ax² + ay² + az²);
-    if (accel_magnitude > MOTION_THRESHOLD) {
-      motion_timeout_timer = MOTION_TIMEOUT_SEC;
-      if (state == IDLE) {
-        state = ACTIVE;
-        backlight_mosfet_on();  // Gate high-side P-channel MOSFET
-        wdt_pet();              // Feed watchdog
+
+    // Detect parked condition
+    float lin_accel_mag = sqrt(ax² + ay² + az²);
+    if (speed_kmh == 0 && lin_accel_mag < PARKED_ACCEL_MAX_MS2) {
+      parked_timer_sec++;
+      if (parked_timer_sec >= PARKED_THRESHOLD_SEC && state == STATE_DRIVING) {
+        state = STATE_PARKED_UPLOAD;
+      }
+    } else {
+      parked_timer_sec = 0;
+      if (state == STATE_SLEEP) {
+        state = STATE_DRIVING;
+        axp2101_enable_display_rails();
+        gpio_set_level(GPIO_BACKLIGHT, 1);  // GPIO 6 HIGH
       }
     }
-    
-    // Decrement motion timeout
-    if (motion_timeout_timer > 0) {
-      motion_timeout_timer--;
-    } else if (state == ACTIVE && speed_kmh == 0) {
-      state = PARKED;
-      upload_window_timer = UPLOAD_WINDOW_SEC;
-    }
-    
+
     // Ring-log write every 100 ms (non-blocking)
     ringlog_write_sample(timestamp, speed, ax, ay, az, battery_v);
   }
@@ -96,26 +120,27 @@ void main_loop_core1() {
   while (1) {
     // Render LVGL Tileview (30 FPS = 33 ms per frame)
     lv_task_handler();
-    
-    // If STATE == PARKED and upload_window_timer expired:
-    if (state == PARKED && upload_window_timer == 0) {
-      state = UPLOAD;
-      ring_log_finalize_trip();  // Seal current trip file
+
+    if (state == STATE_PARKED_UPLOAD) {
+      ring_log_finalize_trip();      // Seal current trip file
+      ble_disconnect();
+      gpio_set_level(GPIO_BACKLIGHT, 0);  // GPIO 6 LOW
       wifi_connect_home_network();
       http_post_logs_to_homeassistant();
-      ring_log_archive_uploaded();
-      state = IDLE;
-      backlight_mosfet_off();  // Gate low-side MOSFET to 0V
-      esp_deep_sleep();
+      ring_log_delete_uploaded();
+      axp2101_disable_display_rails();
+      state = STATE_SLEEP;
+      esp_deep_sleep_enable_ext0_wakeup(GPIO_NUM_17, 1);  // BNO085 INT
+      esp_deep_sleep_start();
     }
-    
-    // Handle touchscreen input (if awake)
+
+    // Handle touchscreen input (FT6336 via I2C)
     handle_lvgl_input();
-    
-    // Periodic battery voltage read (every 1 sec)
+
+    // Periodic battery state-of-charge read from AXP2101 via I2C (0x34)
     static uint32_t battery_read_ticks = 0;
     if (battery_read_ticks++ % 30 == 0) {  // 30 × 33ms ≈ 1 sec
-      battery_percent = adc_read_battery();
+      battery_percent = axp2101_read_battery_percent();
     }
   }
 }
@@ -127,25 +152,38 @@ void main_loop_core1() {
 
 ### **4.1 IMU Driver (BNO085)**
 **File:** `src/imu_driver.c`
-- **Function:** `imu_init()` — Configure 50 Hz gravity-compensated linear accel + gyro + compass
-- **Function:** `imu_read_linear_accel()` — Read X, Y, Z (m/s²) from SHTP report (0xF8)
-- **Hardware Interrupt:** GPIO8 wired to `INT` pin; RTC GPIO37 armed for sleep wake
-- **Output:** Global `imu_data_t` struct (timestamp, ax, ay, az, gx, gy, gz, mx, my, mz)
+- **Device:** EC Buying BNO085 (ASIN: B0CDGZMLPP) — Bosch BNO085 9-DoF SiP
+- **I2C address:** 0x4B (default; 0x4A if ADDR/ADO pulled low)
+- **I2C bus:** GPIO 8 (SDA), GPIO 7 (SCL) — shared with onboard Waveshare devices
+- **INT pin:** GPIO 17 — RTC-capable; used for ext0/ext1 wake from deep sleep
+- **RST pin:** GPIO 21 — active-low reset
+- **Library:** `Adafruit_BNO08x` (or SparkFun BNO080 library)
+- **Function:** `imu_init()` — Enable `SH2_LINEAR_ACCELERATION` @ 50–100 Hz + `SH2_ROTATION_VECTOR`; gravity is **already subtracted by onboard fusion regardless of mount angle**
+- **Function:** `imu_read_linear_accel()` — Read X, Y, Z (m/s²) from SH2 report
+- **Wake:** `esp_deep_sleep_enable_ext0_wakeup(GPIO_NUM_17, 1)` — fires on BNO085 INT
+- **Output:** Global `imu_data_t` struct (timestamp, ax, ay, az)
 
 ```c
 typedef struct {
   uint32_t timestamp_ms;
-  float lin_accel_x, lin_accel_y, lin_accel_z;  // m/s²
-  float gyro_x, gyro_y, gyro_z;                 // rad/s
-  float mag_x, mag_y, mag_z;                    // µT
+  float lin_accel_x, lin_accel_y, lin_accel_z;  // m/s² (gravity subtracted)
 } imu_data_t;
 ```
 
+**Note:** The Waveshare board also has an onboard QMI8658 (I2C 0x6B) but it is **not used**; BNO085 provides superior 9-DoF fusion with hardware gravity compensation.
+
 ### **4.2 OBD-II BLE Polling (NimBLE-Arduino)**
 **File:** `src/ble_obd2.c`
-- **Function:** `ble_obd2_init()` — Scan for Veepeak device; store MAC(s) in NVS
-- **Function:** `ble_obd2_poll_speed()` — Send `ATZ\r\nAT@1\r\nATSP0\r\n010D 1\r` and parse response
-- **Fallback:** If BLE disconnects for >5 sec, infer speed from IMU motion + GPS-denied mode
+- **Device:** Veepeak OBDCheck BLE (ASIN: B073XKQQQW) — BLE 4.0 ELM327-compatible
+- **GATT Service UUID:** `0000fff0-0000-1000-8000-00805f9b34fb` (`0xFFF0`)
+- **Write Characteristic TX:** `0000fff2-0000-1000-8000-00805f9b34fb` (`0xFFF2`)
+- **Notify/Read Characteristic RX:** `0000fff1-0000-1000-8000-00805f9b34fb` (`0xFFF1`)
+- **Function:** `ble_obd2_init()` — Scan for Veepeak; subscribe to `0xFFF1` notifications; store MAC in NVS
+- **AT Init sequence** (each terminated with `\r`): `ATZ` → `ATE0` → `ATL0` → `ATS0` → `ATSP0`
+- **Function:** `ble_obd2_poll_speed()` — Write `010D1\r` to `0xFFF2`; parse notify response
+- **Parse:** `"410DXX"` → `speed_kmh = strtol("XX", NULL, 16)`; `speed_mph = speed_kmh * 0.621371f`
+- **Fallback:** If BLE disconnects for >5 sec, infer driving state from BNO085 linear accel only
+- **⚠️ 2023 Tucson note:** Do **NOT** use RPM (`010C`) for driving detection — EV-mode coasting sets RPM=0. Use speed (`010D`) + BNO085 motion only.
 - **Output:** Global `speed_kmh` and `speed_valid` flag
 
 ```c
@@ -157,25 +195,27 @@ typedef struct {
 } ble_obd2_state_t;
 ```
 
-### **4.3 Power Gating (High-Side P-Channel MOSFET)**
+### **4.3 Backlight & AXP2101 Power Control**
 **File:** `src/power_control.c`
-- **Function:** `backlight_mosfet_on()` — Pull GPIO18 (gate pin) LOW (via N-channel pull-down on a small PNP stage or direct low-side driver)
-- **Function:** `backlight_mosfet_off()` — Release GPIO18 to float HIGH (pull-up resistor on MOSFET gate)
-- **Protection:** Soft-start RC circuit (100 Ω + 10 µF) to prevent inrush current spike
-- **Verification:** ADC sample VDD rail voltage; if <2.9V during boot, skip backlight and log error
+- **Backlight PWM:** GPIO 6 — `gpio_set_level(GPIO_NUM_6, 1)` = on; `0` = off
+- **AXP2101 PMIC:** I2C address 0x34 — manages display power rails, battery telemetry
+- **Function:** `axp2101_enable_display_rails()` — write AXP2101 registers over I2C to power LCD
+- **Function:** `axp2101_disable_display_rails()` — disable LCD rails (reduces sleep current)
+- **Function:** `axp2101_read_battery_percent()` — read state-of-charge from AXP2101 register
+- **Note:** No external MOSFET needed; AXP2101 handles display power gating internally
 
 ### **4.4 Ring Log (Circular Flash Storage)**
 **File:** `src/ringlog.c`
-- **Layout:** LittleFS partition (1 MB = 1024 sectors × 1024 bytes) or microSD with FAT32
+- **Layout:** LittleFS partition (1 MB = 1024 sectors × 1024 bytes) or microSD (onboard SPI slot)
 - **Ring Buffer:** Preallocated 1024-sector log file; write pointer wraps on overflow
-- **Sample Size:** 32 bytes (uint32_t timestamp + 3 × float accel + 3 × float gyro + 3 × float mag + uint8_t battery%)
+- **Sample Size:** 32 bytes (uint32_t timestamp + 3 × float accel + uint16_t speed + uint8_t battery%)
 - **Write Rate:** ~3.2 KB/s at 100 samples/sec → ~300 seconds (5 min) per 1 MB before wrap
-- **Compression (Optional):** Store 10 Hz deltas only; full frame every 10 sec
+- **PSRAM:** 8 MB Octal PSRAM used as in-memory ring buffer before flush to storage
 
 ```c
 typedef struct {
   uint32_t timestamp_ms;      // 4 bytes
-  int16_t accel[3];           // 6 bytes (quantized to 0.01 m/s²)
+  int16_t accel[3];           // 6 bytes (quantized to 0.01 m/s², gravity-compensated)
   int16_t gyro[3];            // 6 bytes (quantized to 0.1 rad/s)
   int16_t mag[3];             // 6 bytes (quantized to 1 µT)
   uint16_t speed_kmh;         // 2 bytes
@@ -186,20 +226,26 @@ typedef struct {
 
 **Trip Files:**
 - File format: `trips/YYYYMMDD_HHMMSS_<vehicle>.trip`
-- Header (128 bytes): start time, vehicle ID, OBD-II MAC, trip duration
+- Header (128 bytes): start time (from PCF85063 RTC at 0x51), vehicle ID, OBD-II MAC
 - Body: N × ringlog_sample_t
-- Finalize on: speed = 0 for 2 min + motion = 0
+- Finalize on: speed == 0 AND linear accel < 0.15 m/s² for 120 seconds (STATE_PARKED_UPLOAD trigger)
 
-### **4.5 Battery Management (ADC + CN3058)**
+### **4.5 Battery Management (AXP2101 + CN3058)**
 **File:** `src/battery.c`
-- **ADC Pin:** GPIO4 (1.1 V reference, 12-bit) → map to 0–4.2V LiFePO4
+
+> ⚠️ **CRITICAL SAFETY WARNING:**
+> The Waveshare board's AXP2101 PMIC (I2C 0x34) defaults to **4.2V Li-Ion charging voltage**.
+> **DO NOT plug the LiFePO4 cell (max 3.65V) into the BAT/J7 connector** — this will
+> overcharge and permanently damage the cell.
+>
+> **Safe integration options:**
+> 1. External CN3058 LiFePO4 charger (3.6V cutoff) → 3.2V→5V boost → Waveshare 5V/VBUS pin
+> 2. Regulated 3.3V buck-boost from CN3058/LiFePO4 → Waveshare 3V3 pin (BAT disconnected)
+
+- **State-of-charge:** Read via AXP2101 I2C register (address 0x34) — no raw ADC needed
 - **Sampling:** Every 1 sec in Core 1
-- **Algorithm:**
-  - If Vbat > 3.5V → 100%
-  - If Vbat < 2.5V → 0% (deep cutoff for LiFePO4)
-  - Linear interpolation between (don't use logarithmic for LiFePO4)
-- **Alerts:** If battery < 10% and not charging, disable BLE polling; if < 5%, shut down
-- **CN3058 Monitoring:** No feedback from charger IC; infer charging if Vbat rising over 10 sec window
+- **LiFePO4 voltage map:** 3.5V → 100%; 2.5V → 0% cutoff (linear; do not use logarithmic)
+- **Deep sleep alert:** If battery < 5%, enter STATE_SLEEP immediately and don't wake until charged
 
 ```c
 uint8_t battery_percent_from_voltage(float vbat_v) {
@@ -283,28 +329,43 @@ uint8_t battery_percent_from_voltage(float vbat_v) {
 
 ```
 1. esp_sleep_get_wakeup_cause()
-   ├─ RTC_GPIO (IMU INT) → ACTIVE mode
-   └─ Power-on reset → Check battery; if < 2%, hold in sleep
+   ├─ EXT0/EXT1 (BNO085 INT on GPIO 17) → STATE_DRIVING
+   └─ Power-on reset → Check AXP2101 battery SOC; if < 2%, hold in STATE_SLEEP
 
-2. imu_init()
-   - Configure SHTP, enable gravity-compensated linear accel, arm INT pin
+2. i2c_init(SDA=GPIO_8, SCL=GPIO_7, freq=400000)
+
+3. tca9554_init()                   ← MUST be FIRST; releases LCD reset line (EXIO1)
+
+4. axp2101_init()                   ← Configure power rails via I2C (0x34)
+
+5. lcd_init()                       ← ST7796 via SPI; now safe after TCA9554 init
+   - gpio_set_level(GPIO_NUM_6, 1)  ← Backlight on (GPIO 6 PWM)
    
-3. ble_obd2_init()
-   - Load MAC(s) from NVS; start BLE scan for 10 sec
+6. ft6336_touch_init()              ← Touch via I2C (same bus)
+
+7. bno085_init(I2C_ADDR_0x4B)
+   - Enable SH2_LINEAR_ACCELERATION @ 100 Hz
+   - Enable SH2_ROTATION_VECTOR @ 50 Hz
+   - Configure INT on GPIO 17 (active-high)
+   - RST available on GPIO 21
    
-4. ringlog_init()
+8. ble_obd2_init()
+   - Load MAC from NVS; start BLE scan for 10 sec
+   - Connect to Veepeak (service 0xFFF0); subscribe to 0xFFF1 notifications
+   - Send AT init: ATZ\r → ATE0\r → ATL0\r → ATS0\r → ATSP0\r
+   
+9. ringlog_init()
    - Open or create current trip file in LittleFS
-   - Load last sample timestamp to resume logging
+   - PCF85063 RTC (I2C 0x51) provides timestamps
    
-5. lvgl_init()
-   - Initialize display controller
-   - Backlight MOSFET ON (GPIO18 LOW)
-   
-6. wifi_credentials_check()
-   - If not stored in NVS, block until user provides via Bluetooth provisioning
-   
-7. xTaskCreate(sensor_task, "sensor", 4096, NULL, 20, NULL);  // Core 0
-   xTaskCreate(ui_task, "ui", 8192, NULL, 15, NULL);           // Core 1
+10. lvgl_init()
+    - Load display driver (LovyanGFX or Waveshare esp_lcd BSP)
+
+11. wifi_credentials_check()
+    - If not stored in NVS, block until configured
+
+12. xTaskCreatePinnedToCore(sensor_task, "sensor", 8192, NULL, 20, NULL, 0);  // Core 0
+    xTaskCreatePinnedToCore(ui_task, "ui", 8192, NULL, 15, NULL, 1);           // Core 1
 ```
 
 ---
@@ -312,26 +373,36 @@ uint8_t battery_percent_from_voltage(float vbat_v) {
 ## 6. Wireless Protocols
 
 ### **BLE (OBD-II Polling)**
-- **Advertise Mode:** Scan for Veepeak OBDCheck BLE (MAC address stored in NVS)
-- **MTU:** Negotiate 256 bytes if available; fallback to 23 bytes (BLE default)
-- **Service:** Veepeak proprietary UART-over-BLE service (UUID `FFF0 / FFF1`)
-- **Command Format:**
+- **Device:** Veepeak OBDCheck BLE (ASIN: B073XKQQQW) — BLE 4.0, auto-sleeps when vehicle off
+- **Service UUID:** `0000fff0-0000-1000-8000-00805f9b34fb` (`0xFFF0`)
+- **Write TX UUID:** `0000fff2-0000-1000-8000-00805f9b34fb` (`0xFFF2`)
+- **Notify RX UUID:** `0000fff1-0000-1000-8000-00805f9b34fb` (`0xFFF1`)
+- **MTU:** Negotiate 256 bytes; fallback to 23 bytes (BLE default)
+- **AT Init sequence** (write to `0xFFF2`, each terminated with `\r`):
   ```
-  ATZ\r\n              // Reset adapter
-  AT@1\r\n             // Set to Hyundai/Subaru OBD-II protocol
-  ATSP0\r\n            // Auto-detect protocol
-  010D 1\r\n           // Poll speed (PID), immediate return
+  ATZ\r      ← Reset adapter
+  ATE0\r     ← Echo off
+  ATL0\r     ← Line feeds off
+  ATS0\r     ← Spaces off
+  ATSP0\r    ← Auto-detect OBD-II protocol
   ```
-- **Response Parsing:**
+- **Speed poll** (write `010D1\r` to `0xFFF2`):
   ```
-  41 0D 2F\r\n         // Response header (41 = 0x01 + 0x40) + 0x0D + data byte
-  // Decode: speed_kmh = 0x2F = 47 km/h
+  010D1\r                     ← PID 010D + trailing "1" = immediate response (no 200ms timeout)
   ```
+- **Response parse** (received on `0xFFF1` notification):
+  ```
+  410DXX                      ← Header 41 0D + data byte XX
+  speed_kmh = strtol("XX", NULL, 16)
+  speed_mph = speed_kmh * 0.621371f
+  ```
+- **⚠️ 2023 Tucson:** Do **NOT** use `010C` (RPM) for driving detection — EV-mode coasting sets RPM=0. Use `010D` speed + BNO085 `SH2_LINEAR_ACCELERATION` only.
+- **2015 Legacy:** Standard 500 kbps CAN (ISO 15765-4); handles 10–15 Hz `010D1` polling cleanly.
 
 ### **Wi-Fi (Home Assistant Upload)**
 - **Mode:** Station (STA) only; no softAP
 - **Connection:** WPA2-PSK to home SSID stored in NVS
-- **Power Save:** Modem sleep + minimal polling interval
+- **Power Save:** Modem sleep; active only during STATE_PARKED_UPLOAD
 - **Timeout:** 10 sec to connect; if fail, skip upload and retry in 24 hours
 
 ---
@@ -340,48 +411,58 @@ uint8_t battery_percent_from_voltage(float vbat_v) {
 
 | Error | Detection | Fallback |
 |-------|-----------|----------|
-| **IMU Offline** | No I2C ACK for 5 sec | Log warning, infer motion from battery voltage ripple |
-| **OBD-II Disconnected** | No BLE packet for 10 sec | Use IMU acceleration as proxy for speed; show "🔗 ?" in UI |
-| **Battery Critical** | Vbat < 2.5V | Log final sample, halt logging, deep sleep (wake only on mains power) |
+| **IMU Offline** | No I2C ACK at 0x4B for 5 sec | Log warning, infer motion from speed changes only |
+| **OBD-II Disconnected** | No BLE packet for 10 sec | Use BNO085 linear accel as proxy; show "🔗 ?" in UI |
+| **Battery Critical** | AXP2101 SOC < 5% | Log final sample, halt logging, deep sleep |
 | **Wi-Fi Upload Failed** | No HTTP 200 after 3 retries | Enqueue trip file for retry in 24 hours; don't delete local copy |
-| **Storage Full** | LittleFS write fails | Halt new logging; erase oldest trips; alert user via haptic + screen notification |
+| **Storage Full** | LittleFS write fails | Halt new logging; erase oldest trips; alert via screen |
+| **TCA9554 Init Fail** | No I2C ACK at 0x20 | LCD will stay in reset — halt with error message on serial |
+| **BNO085 INT stuck** | GPIO 17 never fires | Fall back to I2C polling at 50 Hz; disable ext0 wake |
 
 ---
 
 ## 8. Compile & Flash
 
-**Build System:** ESP-IDF v5.1+ with CMake
+**Build System:** Arduino-ESP32 v3.x or ESP-IDF v5.1+ with CMake
 ```bash
-# Install dependencies
-pip install esptool
+# Arduino-ESP32 v3.x (recommended)
+# Board: "ESP32S3 Dev Module"
+# PSRAM: "OPI PSRAM" (8 MB Octal)
+# Flash: 16 MB
+# Partition: custom (allocate LittleFS: 1 MB at offset 0x2F0000)
 
-# Configure
+# Or ESP-IDF:
 idf.py set-target esp32s3
 idf.py menuconfig
-  # Set partition table: custom
-  # Allocate LittleFS partition: 1 MB at offset 0x2F0000
+  # Enable SPIRAM (OPI mode for 8 MB Octal PSRAM)
   # Enable BLE + Wi-Fi
-
-# Build & Flash
-idf.py build
-idf.py -p /dev/ttyUSB0 flash monitor
+idf.py build && idf.py -p /dev/ttyUSB0 flash monitor
 ```
 
 **Core Libraries:**
-- **NimBLE-Arduino** (BLE): `components/nimble/`
-- **LVGL v8.3+** (UI): `components/lvgl/`
-- **esp_http_client** (Wi-Fi): built-in ESP-IDF
-- **LittleFS** (Flash): built-in ESP-IDF
+- **NimBLE-Arduino** — BLE client for Veepeak OBDCheck BLE
+- **Adafruit_BNO08x** — BNO085 SH2 fusion reports (SH2_LINEAR_ACCELERATION, SH2_ROTATION_VECTOR)
+- **lvgl v8.3+/v9.x** — UI framework
+- **LovyanGFX** or Waveshare `esp_lcd` BSP — display driver (includes TCA9554 handling)
+- **ArduinoJson** — trip file serialization
+- **HTTPClient** — Wi-Fi upload to Home Assistant
+- **LittleFS** or SD — trip storage (onboard SPI microSD slot)
 
 ---
 
 ## 9. Testing Checklist
 
-- [ ] IMU calibration (level on dash, verify gravity = 1G on Z axis)
-- [ ] OBD-II polling: mock Veepeak with real vehicle or test bench clone
-- [ ] Power gating: measure backlight supply voltage with multimeter (should drop to 0V in sleep)
-- [ ] Battery voltage mapping: compare ADC reading to multimeter across full charge range
-- [ ] Ring-log file integrity: upload log file to Home Assistant, verify JSON parseable
-- [ ] Deep sleep draw: measure total current with ammeter (target < 20 µA)
-- [ ] Wake latency: time from IMU motion to display on (target < 2 sec)
-- [ ] 24-hour standby: charge fully, park in dark garage, check voltage after 24h (should be >80%)
+- [ ] I2C scan at boot: confirm ACKs at 0x18, 0x20, 0x34, 0x4B, 0x51 (and 0x6B for onboard QMI8658)
+- [ ] TCA9554 (0x20) init before LCD — verify screen lights up; if blank, TCA9554 not releasing reset
+- [ ] BNO085 at 0x4B: gravity-compensated linear accel reads ~0 m/s² when stationary (not ~9.8)
+- [ ] BNO085 INT on GPIO 17 fires when board is tilted/moved
+- [ ] Deep sleep wake: IMU motion → GPIO 17 ext0 → board wakes, enters STATE_DRIVING
+- [ ] Backlight GPIO 6: set LOW = off, HIGH/PWM = on (measured with multimeter)
+- [ ] AXP2101 (0x34): state-of-charge reads reasonable battery % on startup
+- [ ] OBD-II: Veepeak (ASIN B073XKQQQW) connects via BLE GATT service 0xFFF0
+- [ ] AT init sequence completes (ATZ, ATE0, ATL0, ATS0, ATSP0 each with \r)
+- [ ] 010D1\r response parses correctly to speed_kmh
+- [ ] ⚠️ **Tucson only:** verify driving detection uses speed (010D) + accel, NOT RPM (010C)
+- [ ] STATE_PARKED_UPLOAD triggers after 120 s at speed==0 + accel < 0.15 m/s²
+- [ ] Wi-Fi connects and POST succeeds → trip file deleted; STATE_SLEEP entered
+- [ ] Deep sleep draw: measure total current (target < 20 µA)
