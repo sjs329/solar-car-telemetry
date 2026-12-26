@@ -66,30 +66,41 @@
 > **DO NOT plug the LiFePO4 cell directly into the BAT/J7 connector** — it will overcharge
 > and damage the cell (max is 3.65V).
 >
-> **Safe integration options:**
-> 1. External CN3058 LiFePO4 solar charger (3.6V termination) → boost to 5V VBUS via
->    3.2V→5V boost converter with enable pin gated during deep sleep
-> 2. Direct 3.3V rail: regulated 3.3V buck-boost from CN3058/LiFePO4 pack →
->    Waveshare 3V3 pin (leave BAT disconnected)
+> **Safe integration — TP5000 handles charging, AXP2101 provides power only:**
+> ```
+> Solar Panel → 1N5819 diode → TP5000 (3.6V mode, 500mA) → LiFePO4 cell → MX1.25 → AXP2101
+> ```
+> AXP2101 charging **must** be disabled in firmware (register 0x18, CHG_EN bit) every boot.
+> The TP5000 manages the full 3.6V charge cycle; AXP2101 only regulates power to ESP32-S3.
 
 ---
 
 ## E. Solar Panel: ShillehTek 6V 3W (110×162mm)
 
-- **Vmp:** 6.0V DC (unregulated) | **Voc:** ~7.2V (direct sun) | **Imp:** 500mA | **Pmax:** 3W
+- **Vmp:** 6.0V DC | **Voc:** ~7.2V (direct sun) | **Imp:** 500mA | **Pmax:** 3W
 - **Footprint:** 110mm × 162mm rigid epoxy encapsulated panel
-- **Expected windshield current:** 200–350mA peak (attenuated by UV/IR-tinted automotive glass)
-- Terminate bare wire leads with **JST-PH 2.0mm 2-pin connector** + strain relief before connecting to CN3058
+- **Expected windshield current:** 200–350mA peak (attenuated by tinted automotive glass)
+- Terminate bare wire leads with **JST-PH 2.0mm 2-pin connector** + strain relief
+- Add **1N5819 Schottky diode** in series on positive lead before TP5000 `IN+`
 
-> ⚠️ **DO NOT connect panel directly to Waveshare USB-C, VBUS, or BAT:**
-> - Voc ~7.2V exceeds 5V USB input rating (will damage board)
-> - AXP2101 BAT pin is wrong chemistry (Li-Ion, not LiFePO4)
->
-> **Correct path: Panel → CN3058 (3.6V cutoff, 500mA) → LiFePO4 cell → 5V boost → Waveshare VBUS**
+> ⚠️ **DO NOT connect panel directly to Waveshare USB-C, VBUS, or BAT** — Voc 7.2V exceeds 5V USB rating
+
+---
+
+## F. Solar Battery Charger: Comimark TP5000 (ASIN: B07XM7WT5M) ✅ PURCHASED
+
+- **Input:** 4.5–9.0V DC (handles 7.2V Voc directly — no pre-regulation needed)
+- **Topology:** Switching buck (more efficient and cooler than linear chargers)
+- **Termination:** 3.6V ±1% LiFePO4 mode (bridge `3.6V/4.2V` jumper) or 4.2V Li-Ion
+- **Default current:** 1.0A → **swap R100 (0.1Ω) → R200 (0.2Ω) for 500mA** to match panel
+- **PCB:** 21.5mm × 14.5mm × 4.2mm | Bi-color status LED onboard
+
+> ⚠️ **Three required steps before connecting battery:**
+> 1. Bridge `3.6V/4.2V` jumper → verify `BAT+` reads **3.6V** with 5–6V applied to `IN+`, no cell connected
+> 2. Swap `R100` (0.1Ω) → `R200` (0.2Ω) on PCB for 500mA charge current
+> 3. Add 1N5819 Schottky diode in series on solar `+` lead → `IN+`
 
 **Firmware requirement:** `axp2101_disable_charge()` must run at every boot (`board_init.cpp` step 3).
-The AXP2101 `CHG_EN` bit (register `0x18`, bit 1) must stay cleared so the PMIC never
-attempts to charge through the BAT pin regardless of what voltage appears on VBUS.
 
 ---
 

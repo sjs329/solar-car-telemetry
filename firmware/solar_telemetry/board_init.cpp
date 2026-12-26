@@ -93,17 +93,21 @@ static bool tca9554_init() {
 }
 
 // ---------------------------------------------------------------------------
-// Step 3: AXP2101 — Disable battery charging (we use external CN3058 charger)
+// Step 3: AXP2101 — Disable battery charging (TP5000 handles LiFePO4 charging)
 //
-// SOLAR PANEL NOTE: ShillehTek 6V/3W panel (Voc ~7.2V) feeds CN3058 LiFePO4
-// charge controller (3.6V cutoff, 500mA) → LiFePO4 cell → 5V boost → VBUS.
-// The panel must NEVER connect directly to VBUS (exceeds 5V rating) or BAT.
+// POWER ARCHITECTURE:
+//   ShillehTek 6V/3W solar panel (Voc ~7.2V)
+//     → 1N5819 Schottky diode (reverse-leakage protection)
+//     → TP5000 IN+ (switching buck, 3.6V LiFePO4 mode, 500mA)
+//     → LiFePO4 18650 (BAT+ / BAT-)
+//     → Waveshare MX1.25 battery connector
+//     → AXP2101 provides regulated 3.3V/1.8V rails to ESP32-S3
 //
-// AXP2101 charge control register 0x18 (CHG_SET):
-//   bit 1 = CHG_EN (1 = charging enabled)
-// We clear this bit to prevent the AXP2101 from attempting to charge through
-// the BAT pin, which would overcharge our 3.65V-max LiFePO4 to 4.2V.
-// This must run at EVERY boot — not just the first.
+// The TP5000 manages the full charge cycle at 3.6V.
+// The AXP2101 must NOT also attempt to charge — it defaults to 4.2V Li-Ion
+// which would overcharge and damage the 3.65V-max LiFePO4 cell.
+//
+// AXP2101 register 0x18 (CHG_SET) bit 1 = CHG_EN. Clear it every boot.
 // ---------------------------------------------------------------------------
 static bool axp2101_init() {
     Wire.beginTransmission(ADDR_AXP2101);
@@ -120,8 +124,8 @@ static bool axp2101_init() {
         return false;
     }
 
-    Serial.println("[AXP2101] BAT charging DISABLED. CN3058 handles LiFePO4 charging.");
-    Serial.println("[AXP2101] Solar panel (6V/3W Voc~7.2V) → CN3058 → LiFePO4 → 5V boost → VBUS.");
+    Serial.println("[AXP2101] BAT charging DISABLED. TP5000 handles LiFePO4 @ 3.6V.");
+    Serial.println("[AXP2101] Path: Solar→1N5819→TP5000→LiFePO4→MX1.25→AXP2101(power only).");
     Serial.println("[AXP2101] SAFETY: CHG_EN cleared. LiFePO4 max 3.65V; AXP2101 would charge to 4.2V.");
     return true;
 }

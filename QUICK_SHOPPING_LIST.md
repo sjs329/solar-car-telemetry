@@ -124,18 +124,20 @@
 ### **PHASE 2: AliExpress (Order This Week — Arrive 2–4 Weeks)**
 
 #### Power Charging IC
-24. **CN3058 LiFePO4 Solar Charge Controller Module**
-    - AliExpress: https://www.aliexpress.com/w/wholesale-CN3058-solar-charger.html
-    - Cost: ~$8 | Qty: 1 | Lead time: 2–3 weeks
+24. **Comimark TP5000 Charger Module** ✅ PURCHASED
+    - Amazon: https://www.amazon.com/dp/B07XM7WT5M (ASIN: B07XM7WT5M)
+    - Cost: ~$8 (3-pack) | ✅ Already purchased
+    - ⚠️ **Before connecting battery:** bridge 3.6V jumper, swap R100→R200 (500mA), add 1N5819 diode on solar `IN+`
 
 #### MOSFETs & Diodes
 25. **P-Channel MOSFET AO4407A (10 pack)**
     - AliExpress: https://www.aliexpress.com/w/wholesale-AO4407A-MOSFET.html
     - Cost: ~$1 | Qty: 1 | Lead time: 2–3 weeks
 
-26. **Schottky Diode 1N5819 (10 pack, optional)**
+26. **Schottky Diode 1N5819 (10 pack)** ← NOW REQUIRED (not optional)
     - AliExpress: https://www.aliexpress.com/w/wholesale-1N5819-Schottky-diode.html
     - Cost: ~$1 | Qty: 1 | Lead time: 2–3 weeks
+    - **Why:** Prevents battery back-feeding TP5000 input in dark garage
 
 #### Connectors
 27. **Micro-JST 2-Pin Connector Set (10 pairs)**

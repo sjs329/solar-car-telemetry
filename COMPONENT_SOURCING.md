@@ -93,20 +93,52 @@
 
 ---
 
-### **Solar Charge Controller**
+### **Solar Charge Controller / Battery Charger** ✅ PURCHASED
 
-| Component | Model | Supplier | Part # / Link | Cost | Lead Time | Notes |
-|-----------|-------|----------|---------------|------|-----------|-------|
-| **CN3058 Module** | Generic 3.6V LiFePO4 | AliExpress | — | $8 | 2–3 wks | 3.6V cutoff (perfect for LiFePO4) |
-| **CN3065 Module** | Generic 4.2V Li-Ion | AliExpress | — | $6 | 2–3 wks | ⚠️ Only use if switching to Li-Ion battery |
-| **TP4056 Module** | Generic Micro-USB | Amazon | B07BTZN2LK | $5 | 1–2 days | Simple alternative if solar not needed |
+| Component | Model | ASIN | Specs | Cost | Notes |
+|-----------|-------|------|-------|------|-------|
+| **Comimark TP5000 (3-pack)** ✅ | Switching Buck Charger | B07XM7WT5M | 4.5–9V in, 3.6V/4.2V selectable | ~$8 | **This is what was purchased** |
 
-**Critical:** Match charger IC to battery chemistry:
-- **LiFePO4** → CN3058 (3.6V cutoff)
-- **Li-Ion** → CN3065 (4.2V cutoff)
-- Mismatch will overcharge battery (fire risk)
+**Verified Specifications:**
+- **Input voltage:** 4.5V–9.0V DC — safely handles ShillehTek panel Voc ~7.2V directly
+- **Topology:** Switching buck (more efficient and cooler than linear CN3058)
+- **Charge termination:** 3.6V ±1% (LiFePO4 mode) or 4.2V (Li-Ion) — set via onboard solder jumper
+- **Default charge current:** 1.0A (R100 / 0.1Ω sense resistor)
+- **PCB dimensions:** 21.5mm × 14.5mm × 4.2mm (compact, fits power bay)
+- **Status LED:** Bi-color onboard LED (charging / full)
 
-**Recommendation:** AliExpress **CN3058** (cheapest, correct for LiFePO4)
+> ⚠️ **Three critical pre-assembly steps before connecting battery:**
+>
+> **1. Set 3.6V LiFePO4 mode:** Bridge/short the `3.6V/4.2V` jumper pads on the PCB.
+> Verify with a multimeter: apply 5–6V to `IN+`/`IN-` with NO battery connected —
+> `BAT+`/`BAT-` should read **3.6V**, not 4.2V. Never connect battery before confirming this.
+>
+> **2. Swap current-sense resistor to 500mA:** Replace `R100` (0.1Ω) with `R200` (0.2Ω)
+> to cap charge current at 500mA, matching the ShillehTek panel's 500mA rating.
+> Formula: `I_chg = 0.1V / R_sense` → 0.1V / 0.2Ω = 500mA.
+>
+> **3. Add 1N5819 Schottky diode:** Place in series between solar panel `+` lead and
+> TP5000 `IN+` to prevent battery back-feeding the charger's input divider in a dark garage.
+
+**✅ Correct wiring path (simplified — no boost converter needed):**
+```
+ShillehTek Solar Panel (6V/3W, Voc ~7.2V)
+      ↓  JST-PH 2.0mm connector + strain relief
+1N5819 Schottky diode (reverse-leakage protection)
+      ↓
+TP5000 IN+ / IN-   (switching buck, 3.6V LiFePO4 mode, 500mA)
+      ↓
+LiFePO4 18650 (3.2V / 1500mAh)   ←→   TP5000 BAT+ / BAT-
+      ↓  also wired to:
+Waveshare MX1.25 battery connector (verify +/- polarity!)
+      ↓
+AXP2101 PMIC handles power regulation for ESP32-S3
+(AXP2101 charging MUST be disabled in firmware — see board_init.cpp)
+```
+
+> 💡 **Architecture note:** The TP5000 eliminates the need for a separate 5V boost converter.
+> The AXP2101 accepts LiFePO4 voltage (2.5–3.65V) on its BAT pin and provides regulated
+> 3.3V/1.8V rails to the ESP32-S3 — as long as its own charging is disabled via firmware.
 
 ---
 
