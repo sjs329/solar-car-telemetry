@@ -5,6 +5,7 @@
 #include "uploader.h"
 #include "config.h"
 #include "logger.h"
+#include "ota.h"
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <LittleFS.h>
@@ -163,5 +164,14 @@ void uploader_run() {
     }
 
     Serial.printf("[Uploader] Upload run complete: %d/%d files\n", uploaded, pending);
+
+    // Open OTA window after upload
+    if (WiFi.isConnected()) {
+        ota_begin();
+        while (ota_handle()) {
+            delay(10);
+        }
+    }
+
     WiFi.disconnect(true);
 }

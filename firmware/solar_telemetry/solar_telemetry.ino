@@ -21,6 +21,7 @@
 #include "ui.h"
 #include "logger.h"
 #include "uploader.h"
+#include "ota.h"
 #include <esp_sleep.h>
 
 // ---------------------------------------------------------------------------
@@ -260,7 +261,8 @@ static void task_ui(void *param) {
         if (cur_state == STATE_PARKED_UPLOAD && !upload_pending) {
             upload_pending = true;
             Serial.println("[UI] Triggering upload...");
-            uploader_run(); // blocks until complete or timeout
+            uploader_run(); // blocks until upload + OTA window complete or timeout
+            ui_update_ota(ota_status_str()); // show final OTA status before sleep
             Serial.println("[UI] Upload complete — entering deep sleep");
             upload_pending = false;
 

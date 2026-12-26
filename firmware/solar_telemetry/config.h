@@ -53,3 +53,11 @@
 
 // --- Firmware version ---
 #define FIRMWARE_VERSION "1.0.0"
+
+// ── OTA Update Settings ──────────────────────────────────────────────────────
+#define OTA_HOSTNAME        "solar-telemetry"   // mDNS hostname: solar-telemetry.local
+#define OTA_PASSWORD        "changeme123"        // CHANGE THIS before first flash!
+#define OTA_PORT            3232
+// How long to stay OTA-ready after uploading trip logs (seconds).
+// Arduino IDE / PlatformIO must start upload within this window.
+#define OTA_WINDOW_SEC      120

@@ -41,7 +41,7 @@ Install via **Arduino IDE → Tools → Manage Libraries…** or via the Library
 | **Board** | `ESP32S3 Dev Module` |
 | **Flash Size** | `16MB (128Mb)` |
 | **PSRAM** | `OPI PSRAM` |
-| **Partition Scheme** | `Huge APP (3MB No OTA/1MB SPIFFS)` |
+| **Partition Scheme** | `Custom` (use `partitions_ota_16mb.csv`) |
 | **Upload Speed** | `921600` |
 | **USB CDC On Boot** | `Enabled` (for Serial over USB) |
 | **Core Debug Level** | `None` (or `Warn` during development) |
@@ -108,6 +108,35 @@ If `[TCA9554] ERROR: device not found` appears, the display will remain blank �
 
 ---
 
+## OTA (Over-The-Air) Updates
+
+After the first USB flash, all future updates can be done wirelessly.
+
+### How it works
+Every time the device parks at home and connects to Wi-Fi (after uploading trip
+logs), it opens an OTA window for `OTA_WINDOW_SEC` seconds (default: 120 s).
+During this window, upload a new build from Arduino IDE or PlatformIO — no USB
+cable needed.
+
+### Arduino IDE
+1. Tools → Port → select **solar-telemetry.local** (appears under Network Ports)
+2. Sketch → Upload (you'll be prompted for OTA password from `config.h`)
+
+### PlatformIO
+```bash
+pio run --target upload --upload-port solar-telemetry.local
+```
+
+### Important notes
+- **Change `OTA_PASSWORD`** in `config.h` before your first flash (default is `changeme123`)
+- The OTA window opens **only when parked at home Wi-Fi** — not while driving
+- Status tile shows countdown: "OTA: Ready (87s left)"
+- If the update fails mid-flash, the device automatically boots the previous app
+  slot (safe rollback guaranteed by ESP32 OTA partition scheme)
+- Partition scheme: 4 MB per slot + 7.9 MB LittleFS — plenty of room for growth
+
+---
+
 ## OBD-II Pairing (Veepeak OBDCheck BLE)
 
 1. Plug the Veepeak adapter into the car's OBD-II port (under dash, driver's side)
@@ -153,13 +182,15 @@ pio device monitor
 firmware/
 ├── solar_telemetry/
 │   ├── solar_telemetry.ino   Main sketch, FreeRTOS tasks, state machine
-│   ├── config.h              All pins, UUIDs, Wi-Fi, HA settings — EDIT THIS
+│   ├── config.h              All pins, UUIDs, Wi-Fi, HA, OTA settings — EDIT THIS
 │   ├── board_init.h/.cpp     TCA9554 → AXP2101 → ST7796 init chain
 │   ├── ui.h/.cpp             LVGL v8 tileview (Gauge/Graph/Trips/Status)
 │   ├── imu.h/.cpp            Adafruit BNO08x wrapper (linear accel @ 100 Hz)
 │   ├── obd.h/.cpp            NimBLE Veepeak client (AT init + 010D polling)
 │   ├── logger.h/.cpp         LittleFS CSV trip logging
-│   └── uploader.h/.cpp       Wi-Fi HTTP POST to Home Assistant
+│   ├── uploader.h/.cpp       Wi-Fi HTTP POST to Home Assistant + OTA trigger
+│   └── ota.h/.cpp            ArduinoOTA wrapper (120 s post-upload window)
 ├── README.md                 This file
+├── partitions_ota_16mb.csv   Custom partition table (4 MB OTA×2 + 7.9 MB LittleFS)
 └── platformio.ini            PlatformIO project config
 ```

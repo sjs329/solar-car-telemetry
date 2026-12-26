@@ -42,3 +42,6 @@ void ui_add_graph_point(float mph);
 /** Update the trips tile with current trip statistics. */
 void ui_update_trips(float dist_mi, float max_mph, float avg_mph,
                      uint32_t duration_s, int trip_count);
+
+/** Update the OTA status row on the status tile. */
+void ui_update_ota(const char* status);

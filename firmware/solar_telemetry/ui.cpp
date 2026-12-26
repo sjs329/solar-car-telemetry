@@ -59,6 +59,7 @@ static lv_obj_t *s_lbl_trips   = nullptr;
 // Tile 3 — STATUS
 static lv_obj_t *s_tile_status = nullptr;
 static lv_obj_t *s_lbl_status  = nullptr;
+static char s_ota_status[48]   = "OTA: Idle";
 
 // ---------------------------------------------------------------------------
 // Helper: create a labeled section separator
@@ -190,6 +191,7 @@ static void build_tile_status(lv_obj_t *tile) {
         "IMU:      Initializing\n"
         "Battery:  --.- V\n"
         "Wi-Fi:    --\n"
+        "OTA:      Idle\n"
         "Upload:   Never\n"
         "Firmware: v" FIRMWARE_VERSION);
     lv_obj_set_style_text_font(s_lbl_status, &lv_font_montserrat_16, 0);
@@ -296,12 +298,14 @@ void ui_update_status(const char *ble_status, float batt_v, const char *wifi_sta
         "IMU:      %s\n"
         "Battery:  %.2f V\n"
         "Wi-Fi:    %s\n"
+        "OTA:      %s\n"
         "Upload:   %s\n"
         "Firmware: v" FIRMWARE_VERSION,
         ble_status,
-        "OK",        // IMU status set separately via ui_update_imu_status if needed
+        "OK",
         batt_v,
         wifi_status,
+        s_ota_status,
         last_upload);
 }
 
@@ -324,4 +328,9 @@ void ui_update_trips(float dist_mi, float max_mph, float avg_mph,
         "Duration:   %02u:%02u\n"
         "Trip Count: %d",
         dist_mi, max_mph, avg_mph, mins, secs, trip_count);
+}
+
+void ui_update_ota(const char* status) {
+    if (!status) return;
+    snprintf(s_ota_status, sizeof(s_ota_status), "%s", status);
 }
