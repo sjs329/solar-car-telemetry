@@ -154,8 +154,10 @@ module part_spacer() {
 }
 
 // ── 4. BNO085 IMU Breakout ────────────────────────────────────────────────────
+// Mounts on raised platform in upper-right corner of middle spacer.
+// Offset outward (+X) in exploded view so it doesn't hide behind the PCB.
 module part_imu() {
-    color([0.1, 0.3, 0.1]) translate([boss_x - 4, boss_y/2 + 6, Z_IMU]) {
+    color([0.1, 0.3, 0.1]) translate([enc_w * 0.85, boss_y/2 + 6, Z_IMU]) {
         // PCB
         cube([25, 20, 1.6], center=true);
         // Sensor chip
@@ -170,8 +172,9 @@ module part_imu() {
 }
 
 // ── 5. TP5000 Charger Module ──────────────────────────────────────────────────
+// Sits in charger pocket in rear shell, offset outward (-X) in exploded view.
 module part_tp5000() {
-    color([0.15, 0.25, 0.15]) translate([0, -enc_h * 0.15, Z_TP5000]) {
+    color([0.15, 0.25, 0.15]) translate([-enc_w * 0.85, -enc_h * 0.15, Z_TP5000]) {
         // PCB
         cube([21.5, 14.5, 1.6], center=true);
         // IC chip
