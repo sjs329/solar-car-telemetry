@@ -31,7 +31,7 @@ boss_x       = 65 / 2;
 boss_y       = 87 / 2;
 
 // ── Explosion offsets (each part pulled apart in Z) ───────────────────────────
-GAP          = 22;   // spacing between layers
+GAP          = 14;   // spacing between layers
 
 Z_BEZEL      = GAP * 5;
 Z_PCB        = GAP * 3.8;
