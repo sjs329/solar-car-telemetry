@@ -95,10 +95,15 @@ static bool tca9554_init() {
 // ---------------------------------------------------------------------------
 // Step 3: AXP2101 — Disable battery charging (we use external CN3058 charger)
 //
+// SOLAR PANEL NOTE: ShillehTek 6V/3W panel (Voc ~7.2V) feeds CN3058 LiFePO4
+// charge controller (3.6V cutoff, 500mA) → LiFePO4 cell → 5V boost → VBUS.
+// The panel must NEVER connect directly to VBUS (exceeds 5V rating) or BAT.
+//
 // AXP2101 charge control register 0x18 (CHG_SET):
 //   bit 1 = CHG_EN (1 = charging enabled)
 // We clear this bit to prevent the AXP2101 from attempting to charge through
-// the BAT pin, which would overcharge our LiFePO4 to 4.2V.
+// the BAT pin, which would overcharge our 3.65V-max LiFePO4 to 4.2V.
+// This must run at EVERY boot — not just the first.
 // ---------------------------------------------------------------------------
 static bool axp2101_init() {
     Wire.beginTransmission(ADDR_AXP2101);
@@ -115,8 +120,9 @@ static bool axp2101_init() {
         return false;
     }
 
-    Serial.println("[AXP2101] BAT charging DISABLED. Using external CN3058 LiFePO4 charger.");
-    Serial.println("[AXP2101] SAFETY: Do NOT re-enable charging — LiFePO4 max is 3.65V; AXP2101 would charge to 4.2V.");
+    Serial.println("[AXP2101] BAT charging DISABLED. CN3058 handles LiFePO4 charging.");
+    Serial.println("[AXP2101] Solar panel (6V/3W Voc~7.2V) → CN3058 → LiFePO4 → 5V boost → VBUS.");
+    Serial.println("[AXP2101] SAFETY: CHG_EN cleared. LiFePO4 max 3.65V; AXP2101 would charge to 4.2V.");
     return true;
 }
 

@@ -401,54 +401,52 @@
 
 ## 7. Solar Panel Integration
 
-### **7.1 Panel Specifications**
+### **7.1 Panel Specifications** ✅ PURCHASED
 
-**Monocrystalline 5V / 2.5W:**
-- **Dimensions:** 178 mm × 88 mm × 2 mm (slim profile)
-- **Voltage (Open Circuit):** ~5.8V
-- **Current (Short Circuit):** ~500 mA
-- **Efficiency:** ~16% (standard monocrystalline)
-- **Weight:** ~180 g
-- **Temperature Coefficient:** -0.45% per °C (output drops in heat)
+**ShillehTek 6V / 3W Rigid Epoxy Panel:**
+- **Dimensions:** 110 mm × 162 mm × ~3 mm (rigid encapsulated)
+- **Vmp (operating voltage):** 6.0V DC (unregulated)
+- **Voc (open circuit):** ~7.2V in direct sun
+- **Imp (max current):** 500 mA full sun; expect **200–350 mA through tinted windshield glass**
+- **Pmax:** 3W
+- **Leads:** Bare wire leads — **terminate with JST-PH 2.0mm 2-pin connector before connecting to CN3058**
+
+> ⚠️ **NEVER connect this panel directly to:**
+> - Waveshare USB-C or VBUS pin — Voc 7.2V exceeds 5V USB input rating
+> - AXP2101 BAT/J7 connector — wrong chemistry, will overcharge LiFePO4
+>
+> **Always route through CN3058** (3.6V cutoff, 500mA rated — matches panel perfectly)
 
 ### **7.2 Mounting Locations**
 
 **Option A: Windshield Frit Band (Preferred)**
-- Tuck solar panel flat into dark frit band at **bottom corner of windshield** (driver side, below wipers)
-- Frit band is ~15 mm tall and runs the width of glass
-- Panel hides completely behind tinted strip
-- Route micro-JST connector down A-pillar trim seam
+- Panel footprint 110×162mm fits neatly in the lower windshield frit band
+- Route JST-PH cable down A-pillar trim seam to display
 - **Pros:** Stealth, good angle, protected from debris
-- **Cons:** Requires careful threading; may need to remove trim clip temporarily
+- **Cons:** Requires careful threading; may need to remove one trim clip
 
 **Option B: Rearview Mirror Base**
-- Mount vertically on rearview mirror trim ring
-- Uses mirror support bracket as anchor point
+- Mount vertically on rearview mirror trim ring (110mm width fits)
 - Route cable behind headliner to display
-- **Pros:** Easy installation, good viewing angle
-- **Cons:** Blocks small portion of windshield; less stealth
+- **Pros:** Easy installation, faces sun well
+- **Cons:** Slightly visible to passengers
 
 **Option C: Dashboard Suction Cup (Budget)**
-- Temporary adhesive suction cups on windshield
-- Panel sits at top-center, tilted 30° toward sun
+- Temporary suction cups on windshield, panel tilted 30° toward sun
 - **Pros:** Reversible, quick swap between cars
-- **Cons:** Not aesthetically pleasing; visible to passengers
+- **Cons:** Visible; less elegant
 
 ### **7.3 Cable Routing**
 
-**Connector Type:** Micro-JST PH 2-pin (2.0 mm pitch)
-- Positive (Red): +5.8V max (solar open-circuit)
+**Connector Type:** JST-PH 2.0mm 2-pin (solder to bare panel leads; add heatshrink strain relief)
+- Positive (Red): +6.0V operating, +7.2V open circuit
 - Negative (Black): GND
 
-**Cable Jacket:** Black heatshrink tubing + outdoor-rated UV-resistant wire
-- Gauge: 18 AWG (~1 mm²) for 500 mA @ 2% drop
-- Length: 180 cm (allows 90 cm windshield run + 90 cm to display)
-- Route behind A-pillar trim, under headliner (concealed)
-
-**Strain Relief:**
-- Right-angle connector at solar panel (prevents cable kinking)
-- Velcro cable ties every 30 cm along trim seam
-- Heatshrink bump-stop near display to prevent unplugging
+**Cable:**
+- Gauge: 20 AWG (~0.8 mm²) adequate for 500 mA
+- Length: 180 cm (90 cm windshield + 90 cm to display)
+- Route behind A-pillar trim, under headliner
+- Add strain relief with heatshrink at panel exit and connector end
 
 ---
 

@@ -110,22 +110,43 @@
 
 ---
 
-### **Solar Panel**
+### **Solar Panel** ✅ PURCHASED
 
-| Component | Model | Supplier | Part # / Link | Cost | Lead Time | Notes |
-|-----------|-------|----------|---------------|------|-----------|-------|
-| **5V/2.5W Monocrystalline** | Generic 178×88mm | Amazon | B08Z1RPNZC | $15 | 2–5 days | Slim profile (~2 mm), good for windshield frit |
-| **5V/2.5W Alt** | Generic 180×90mm | AliExpress | — | $12 | 2–3 wks | Same performance, slower delivery |
-| **10W Upgrade** | Generic 5V/10W | AliExpress | — | $22 | 2–3 wks | Overkill for 24h standby (not recommended) |
+| Component | Model | Supplier | Specs | Cost | Notes |
+|-----------|-------|----------|-------|------|-------|
+| **ShillehTek 6V 3W** ✅ | ShillehTek 110×162mm | Amazon | 6V / 500mA / 3W | ~$18 | **This is what was purchased** |
 
-**Specification Check:**
-- Monocrystalline preferred (higher efficiency, smaller footprint)
-- Avoid polycrystalline (larger, less efficient)
-- Output voltage: 5–6V (open circuit)
-- Current capacity: 500 mA minimum (at full sun)
-- Windshield-mounted area limited (~200 cm²) = 2.5W max realistic
+**Verified Electrical Specifications:**
+- **Vmp (operating):** 6.0V DC (unregulated PV output)
+- **Voc (open circuit):** ~7.2V in direct sun
+- **Imp (max current):** 500mA at full sun; expect **200–350mA through tinted automotive glass**
+- **Pmax:** 3W
 
-**Recommendation:** Amazon **5V/2.5W Monocrystalline** (~$15, fast delivery)
+**⚠️ CRITICAL — DO NOT connect panel directly to:**
+- Waveshare USB-C port (Voc 7.2V > 5V USB limit — will damage board)
+- Waveshare VBUS pin (same reason)
+- AXP2101 BAT connector (wrong chemistry, would overcharge LiFePO4)
+
+**✅ Correct wiring path:**
+```
+Solar Panel (6V/3W)
+      ↓  (bare leads → JST-PH 2.0mm connector with strain relief)
+CN3058 LiFePO4 Charge Controller  (3.6–3.65V CV cutoff, 500mA max)
+      ↓
+LiFePO4 18650 (3.2V / 1500mAh)
+      ↓
+3.2V → 5V Boost Converter  (enable pin gated off during deep sleep)
+      ↓
+Waveshare 5V / VBUS pin
+```
+
+**Physical / Mounting:**
+- Footprint: **110mm × 162mm** rigid epoxy encapsulated panel
+- Slim profile — fits windshield lower frit band or angled ASA dash cradle
+- Terminate bare wire leads with **JST-PH 2.0mm 2-pin connector** before connecting to CN3058
+- Add strain relief at cable exit point
+
+**Firmware note:** `PMU.disableCharge()` / AXP2101 register 0x18 CHG_EN bit must be cleared at boot — see `board_init.cpp`
 
 ---
 

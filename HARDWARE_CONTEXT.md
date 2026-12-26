@@ -74,6 +74,25 @@
 
 ---
 
+## E. Solar Panel: ShillehTek 6V 3W (110×162mm)
+
+- **Vmp:** 6.0V DC (unregulated) | **Voc:** ~7.2V (direct sun) | **Imp:** 500mA | **Pmax:** 3W
+- **Footprint:** 110mm × 162mm rigid epoxy encapsulated panel
+- **Expected windshield current:** 200–350mA peak (attenuated by UV/IR-tinted automotive glass)
+- Terminate bare wire leads with **JST-PH 2.0mm 2-pin connector** + strain relief before connecting to CN3058
+
+> ⚠️ **DO NOT connect panel directly to Waveshare USB-C, VBUS, or BAT:**
+> - Voc ~7.2V exceeds 5V USB input rating (will damage board)
+> - AXP2101 BAT pin is wrong chemistry (Li-Ion, not LiFePO4)
+>
+> **Correct path: Panel → CN3058 (3.6V cutoff, 500mA) → LiFePO4 cell → 5V boost → Waveshare VBUS**
+
+**Firmware requirement:** `axp2101_disable_charge()` must run at every boot (`board_init.cpp` step 3).
+The AXP2101 `CHG_EN` bit (register `0x18`, bit 1) must stay cleared so the PMIC never
+attempts to charge through the BAT pin regardless of what voltage appears on VBUS.
+
+---
+
 ## Software Stack
 
 - **Framework:** Arduino-ESP32 v3.x or ESP-IDF with FreeRTOS

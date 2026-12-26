@@ -40,9 +40,12 @@
    - Cost: ~$14 | Qty: 1 (2-pack)
    - ⚠️ **CRITICAL: DO NOT plug into Waveshare BAT/J7 connector** — AXP2101 defaults to 4.2V Li-Ion charging; LiFePO4 max is 3.65V. Use external CN3058 charger or 3V3 rail integration.
 
-7. **5V / 2.5W Monocrystalline Solar Panel (178×88mm)**
-   - Amazon: https://www.amazon.com/s?k=5V+2.5W+solar+panel+monocrystalline+178x88 (ASIN: B08Z1RPNZC)
-   - Cost: ~$15 | Qty: 1
+7. **ShillehTek 6V 3W Solar Panel (110×162mm)** ✅ PURCHASED
+   - Amazon: https://www.amazon.com/s?k=ShillehTek+6V+3W+Solar+Panel
+   - Cost: ~$18 | Qty: 1
+   - Vmp: 6.0V | Voc: ~7.2V | Imp: 500mA | Pmax: 3W
+   - ⚠️ **DO NOT connect directly to Waveshare USB-C/VBUS** — Voc 7.2V exceeds 5V USB rating
+   - ✅ Must feed through CN3058 LiFePO4 charge controller (500mA rated, matches panel)
 
 #### Fasteners & Hardware
 8. **Nylon M2.5 Screws (20 pack, 10–15mm)**
