@@ -35,7 +35,7 @@
 │  │  (blocks windshield glare)         │  │
 │  ├────────────────────────────────────┤  │
 │  │  Display Cutout (Rectangular)      │  │
-│  │  - 3.5" Rect: 150 × 240 mm         │  │
+│  │  - 3.5" Rect: 54 × 72 mm cutout    │  │
 │  │  - Recessed 2 mm for screen bezel  │  │
 │  │  - Excellent readability!          │  │
 │  └────────────────────────────────────┘  │
@@ -44,8 +44,8 @@
 ┌──────────────────────────────────────────┐  Z = 3 mm
 │    ESP32-S3 Display Module (3.5")        │
 │  ┌────────────────────────────────────┐  │
-│  │  150 × 240 mm touch screen IPS LCD │  │
-│  │  ~70 × 70 mm PCB (backside)        │  │
+│  │  52 × 70 mm active area, 320×480   │  │
+│  │  72.5 × 94.5 mm PCB (backside)     │  │
 │  │  - USB-C connector facing down     │  │
 │  │  - 4 corner mount pins (M2.5)      │  │
 │  │  - Camera interface (optional)     │  │
@@ -135,31 +135,24 @@
 
 | Measurement | Value | Notes |
 |-------------|-------|-------|
-| **Width (X)** | 160 mm | 3.5" display width; tablet-sized for windshield |
-| **Height (Y)** | 250 mm | 3.5" display height; significant visual presence |
-| **Depth (Z)** | 40 mm | Slightly thicker to accommodate larger module |
-| **Weight (Dry)** | ~140 g | Enclosure + electronics |
-| **Weight (w/ Battery)** | ~210 g | With 18650 LiFePO4 cell |
+| **Width (X)** | 85 mm | Fits 72.5 mm PCB with 2.5 mm walls each side |
+| **Height (Y)** | 112 mm | 100 mm body + 12 mm sun hood |
+| **Depth (Z)** | 34 mm | PCB stack + battery bay + walls |
+| **Weight (Dry)** | ~95 g | Enclosure + electronics, no battery |
+| **Weight (w/ Battery)** | ~150 g | With 18650 LiFePO4 cell |
 | **Center of Mass** | ~15 mm from rear | Balanced for ball socket mounting |
-| **Display Cutout** | 150 × 240 mm | 3.5" rectangular; excellent data visibility |
-| **Comparison** | Small tablet | Similar to iPad Mini in width, but portrait orientation |
+| **Display Cutout** | 54 × 72 mm | 1 mm clearance each side of 52 × 70 mm active area |
+| **PCB** | 72.5 × 94.5 mm | Waveshare ESP32-S3-Touch-LCD-3.5 actual PCB size |
 
 ### **3.2 Front Bezel Specifications**
 
-**Circular Display (1.46"):**
-- Display diameter (IPS): 62 mm (Ø)
-- Cutout diameter: 64 mm (Ø) — 1 mm radial clearance
+**Rectangular Display (3.5" — Waveshare ESP32-S3-Touch-LCD-3.5):**
+- Display active area: 52 × 70 mm (320×480, 2:3 ratio)
+- Cutout dimensions: 54 × 72 mm — 1 mm clearance each side
 - Recessed mounting depth: 2 mm below bezel face
-- Corner radius fillet: 3 mm (matches Waveshare module radius)
-- Sun hood protrusion: 12 mm (measured from bezel plane to hood tip)
-- Sun hood angle: 30° downward slope to reduce top glare
-
-**Rectangular Display (1.69"):**
-- Display area: 60 × 80 mm
-- Cutout dimensions: 62 × 82 mm — 1 mm radial clearance
-- Recessed mounting depth: 2 mm
 - Corner radius: 2 mm
-- Sun hood: Same 12 mm protrusion, but rectangular shape
+- Sun hood protrusion: 12 mm (measured from bezel plane to hood tip)
+- Sun hood angle: 28° forward slope to block overhead glare
 
 **Bezel Frame Material:**
 - Front face: 2 mm ASA wall thickness

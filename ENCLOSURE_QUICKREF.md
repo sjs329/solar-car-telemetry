@@ -11,8 +11,8 @@
 ## Quick Specs
 
 ### **Physical Dimensions**
-- **Overall:** 165 mm (W) × 255 mm (H, with sun hood) × 40 mm (D)
-- **Weight:** ~210 g (with battery)
+- **Overall:** 85 mm (W) × 112 mm (H, with sun hood) × 34 mm (D)
+- **Weight:** ~150 g (with battery)
 - **Display:** Waveshare ESP32-S3-Touch-LCD-3.5 (ASIN: B0F3WS2W5R) — 3.5" IPS, 320×480
 - **Material:** ASA plastic, printed matte black
 
@@ -54,8 +54,8 @@
 - **Print Time:** 12 hours
 - **Infill:** 10–15% (gyroid)
 - **Features:**
-  - Circular cutout Ø 64 mm (1 mm clearance) for display
-  - Integrated 12 mm sun hood (30° slope)
+  - Rectangular cutout 54 × 72 mm (1 mm clearance each side) for 3.5" display
+  - Integrated 12 mm sun hood (28° slope)
   - USB-C pass-through hole (side, for firmware flashing)
   - 4× M2.5 mounting holes for display
   - Embossed bezel lip for gasket retention
@@ -66,8 +66,8 @@
 - **Print Time:** 8 hours
 - **Infill:** 15% (structural)
 - **Features:**
-  - Rectangular frame 90 × 110 × 5 mm
-  - Central Ø 70 mm weight-reduction hole
+  - Rectangular frame 76.5 × 98.5 × 5 mm (PCB + 2 mm border)
+  - Cross-skeleton weight-reduction cutouts
   - 4× M2.5 threaded bosses (display mounting)
   - 4× standoff receptacles (IMU mounting)
   - 2× cable channels (I2C + power routing)
@@ -79,7 +79,7 @@
 - **Print Time:** 20 hours
 - **Infill:** 20% (more structural)
 - **Features:**
-  - Curved rear profile, 95 × 115 × 30 mm
+  - Rear profile, 85 × 100 × 17 mm
   - 4× M3 mounting posts (reinforced)
   - M4 ball socket pocket (centered rear)
   - 3× ventilation slots (2–3 mm wide × 50–60 mm tall)
